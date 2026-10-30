@@ -41,12 +41,25 @@ class EvidenceFragment {
   /// Source length in original content.
   final int? sourceLength;
 
+  /// Whether [text] is the source's exact words (not a paraphrase).
+  final bool verbatim;
+
+  /// Whether the source stressed this unit (repetition, intensifier,
+  /// correction).
+  final bool emphasis;
+
+  /// Names the unit is about. Hints only; not resolved to entities here.
+  final List<String> entityHints;
+
   const EvidenceFragment({
     required this.text,
     required this.type,
     required this.confidence,
     this.sourceOffset,
     this.sourceLength,
+    this.verbatim = false,
+    this.emphasis = false,
+    this.entityHints = const [],
   });
 }
 

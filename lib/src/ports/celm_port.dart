@@ -360,6 +360,11 @@ class JudgedConclusion extends CelmConclusion {
   /// it pass for the arrangement this contract is for.
   final bool reasonerRemote;
 
+  /// Id of the domain pack the judgment was made with, and the version
+  /// that pack declared. Both are null when not recorded.
+  final String? pack;
+  final String? packVersion;
+
   /// Ids of the conclusions this one rests on.
   final List<String> premises;
 
@@ -373,6 +378,8 @@ class JudgedConclusion extends CelmConclusion {
     required this.confidence,
     required this.reasoner,
     this.reasonerRemote = false,
+    this.pack,
+    this.packVersion,
     this.premises = const [],
     this.rationale = '',
   });
@@ -390,6 +397,8 @@ class JudgedConclusion extends CelmConclusion {
           _missingField('JudgedConclusion', 'confidence'),
       reasoner: _requireString(json, 'JudgedConclusion', 'reasoner'),
       reasonerRemote: json['reasonerRemote'] as bool? ?? false,
+      pack: json['pack'] as String?,
+      packVersion: json['packVersion'] as String?,
       premises:
           (json['premises'] as List<dynamic>?)?.cast<String>() ?? const [],
       rationale: json['rationale'] as String? ?? '',
@@ -405,6 +414,8 @@ class JudgedConclusion extends CelmConclusion {
         'confidence': confidence,
         'reasoner': reasoner,
         if (reasonerRemote) 'reasonerRemote': true,
+        if (pack != null) 'pack': pack,
+        if (packVersion != null) 'packVersion': packVersion,
         if (premises.isNotEmpty) 'premises': premises,
         if (rationale.isNotEmpty) 'rationale': rationale,
         'at': at.toIso8601String(),

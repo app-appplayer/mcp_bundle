@@ -35,6 +35,7 @@ export 'knowledge_ports.dart';
 // --- Phase 1a extracted/new standard ports ---
 export 'mcp_port.dart';
 export 'evidence_port.dart';
+export 'knowledge_statement.dart';
 export 'expression_port.dart';
 export 'appraisal_port.dart';
 export 'decision_port.dart';

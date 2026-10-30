@@ -3,6 +3,7 @@
 /// Provides 40+ functions for string, math, array, object, and date operations.
 library;
 
+import 'dart:convert';
 import 'dart:math' as math;
 
 /// Type alias for expression functions.
@@ -955,119 +956,30 @@ class ExpressionFunctions {
     return '"$val"';
   }
 
-  dynamic _parseJson(List<dynamic> args) {
-    final str = args.firstOrNull?.toString();
-    if (str == null) return null;
-    // Simple JSON parsing (for production, use dart:convert)
-    return _parseJsonValue(str.trim(), 0).$1;
+  dynamic _parseJson(List<dynamic> args) => parseJsonValue(args.firstOrNull);
+}
+
+/// The value of the JSON text [input] (the built-in `parseJson`).
+///
+/// A model often answers JSON inside a code fence; one surrounding fence
+/// (``` or ```json) is removed before decoding. `null` stays `null`, and a
+/// list or a map is returned as it is, so applying the function twice is
+/// harmless. Text that is not valid JSON (an empty string, a half-written
+/// reply) throws a [FormatException]; it is not turned into null, so a caller
+/// cannot mistake a failed read for an empty answer.
+dynamic parseJsonValue(dynamic input) {
+  if (input == null || input is Map || input is List) return input;
+  var text = input.toString().trim();
+  if (text.startsWith('```')) {
+    final firstBreak = text.indexOf('\n');
+    final lastFence = text.lastIndexOf('```');
+    if (firstBreak < 0 || lastFence <= firstBreak) {
+      throw const FormatException('parseJson: unterminated code fence');
+    }
+    text = text.substring(firstBreak + 1, lastFence).trim();
   }
-
-  (dynamic, int) _parseJsonValue(String str, int pos) {
-    if (pos >= str.length) return (null, pos);
-
-    final char = str[pos];
-
-    if (char == '"') {
-      return _parseJsonString(str, pos);
-    }
-    if (char == '[') {
-      return _parseJsonArray(str, pos);
-    }
-    if (char == '{') {
-      return _parseJsonObject(str, pos);
-    }
-    if (char == 't' && str.substring(pos).startsWith('true')) {
-      return (true, pos + 4);
-    }
-    if (char == 'f' && str.substring(pos).startsWith('false')) {
-      return (false, pos + 5);
-    }
-    if (char == 'n' && str.substring(pos).startsWith('null')) {
-      return (null, pos + 4);
-    }
-    if (char == '-' || (char.codeUnitAt(0) >= 48 && char.codeUnitAt(0) <= 57)) {
-      return _parseJsonNumber(str, pos);
-    }
-
-    return (null, pos);
+  if (text.isEmpty) {
+    throw const FormatException('parseJson: empty text');
   }
-
-  (String, int) _parseJsonString(String str, int pos) {
-    final buffer = StringBuffer();
-    pos++; // Skip opening quote
-    while (pos < str.length && str[pos] != '"') {
-      if (str[pos] == '\\' && pos + 1 < str.length) {
-        pos++;
-        buffer.write(str[pos]);
-      } else {
-        buffer.write(str[pos]);
-      }
-      pos++;
-    }
-    return (buffer.toString(), pos + 1); // Skip closing quote
-  }
-
-  (num, int) _parseJsonNumber(String str, int pos) {
-    final start = pos;
-    if (str[pos] == '-') pos++;
-    while (pos < str.length && (str[pos].codeUnitAt(0) >= 48 && str[pos].codeUnitAt(0) <= 57 || str[pos] == '.')) {
-      pos++;
-    }
-    return (num.parse(str.substring(start, pos)), pos);
-  }
-
-  (List<dynamic>, int) _parseJsonArray(String str, int pos) {
-    final result = <dynamic>[];
-    pos++; // Skip '['
-    pos = _skipWhitespace(str, pos);
-
-    if (pos < str.length && str[pos] == ']') {
-      return (result, pos + 1);
-    }
-
-    while (pos < str.length) {
-      pos = _skipWhitespace(str, pos);
-      final (value, newPos) = _parseJsonValue(str, pos);
-      result.add(value);
-      pos = _skipWhitespace(str, newPos);
-
-      if (pos >= str.length || str[pos] == ']') break;
-      if (str[pos] == ',') pos++;
-    }
-
-    return (result, pos + 1); // Skip ']'
-  }
-
-  (Map<String, dynamic>, int) _parseJsonObject(String str, int pos) {
-    final result = <String, dynamic>{};
-    pos++; // Skip '{'
-    pos = _skipWhitespace(str, pos);
-
-    if (pos < str.length && str[pos] == '}') {
-      return (result, pos + 1);
-    }
-
-    while (pos < str.length) {
-      pos = _skipWhitespace(str, pos);
-      final (key, keyEnd) = _parseJsonString(str, pos);
-      pos = _skipWhitespace(str, keyEnd);
-      if (pos < str.length && str[pos] == ':') pos++;
-      pos = _skipWhitespace(str, pos);
-      final (value, valueEnd) = _parseJsonValue(str, pos);
-      result[key] = value;
-      pos = _skipWhitespace(str, valueEnd);
-
-      if (pos >= str.length || str[pos] == '}') break;
-      if (str[pos] == ',') pos++;
-    }
-
-    return (result, pos + 1); // Skip '}'
-  }
-
-  int _skipWhitespace(String str, int pos) {
-    while (pos < str.length && ' \t\n\r'.contains(str[pos])) {
-      pos++;
-    }
-    return pos;
-  }
+  return jsonDecode(text);
 }

@@ -12,6 +12,8 @@ library mcp_bundle;
 // Models
 export 'src/models/bundle.dart';
 export 'src/models/manifest.dart';
+export 'src/models/reserved_bundle_ids.dart';
+export 'src/models/bundle_arg.dart';
 export 'src/models/access_right.dart';
 export 'src/models/ui_section.dart';
 export 'src/models/flow_section.dart';
@@ -62,6 +64,7 @@ export 'src/expression/parser.dart';
 export 'src/expression/evaluator.dart';
 export 'src/expression/context.dart';
 export 'src/expression/functions.dart';
+export 'src/expression/interpolation.dart';
 
 // I/O Layer
 export 'src/io/bundle_loader.dart';
@@ -115,6 +118,7 @@ export 'src/ports/knowledge_ports.dart';
 // Phase 1a extracted/unified standard ports
 export 'src/ports/mcp_port.dart';
 export 'src/ports/evidence_port.dart';
+export 'src/ports/knowledge_statement.dart';
 export 'src/ports/expression_port.dart';
 export 'src/ports/appraisal_port.dart';
 export 'src/ports/decision_port.dart';

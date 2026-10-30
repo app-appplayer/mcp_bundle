@@ -9,6 +9,7 @@ import 'package:archive/archive.dart';
 
 import '../../mcp_bundle.dart' show McpBundle;
 import '../io/exceptions.dart';
+import '../models/reserved_bundle_ids.dart';
 import '../models/integrity.dart' as schema;
 import '../utils/canonicalization.dart';
 import '../utils/integrity.dart' as hash;
@@ -40,6 +41,12 @@ class McpBundlePacker {
     final decoded =
         jsonDecode(await bundleJsonFile.readAsString()) as Map<String, dynamic>;
     final bundle = McpBundle.fromJson(decoded);
+    if (isReservedBundleId(bundle.manifest.id)) {
+      throw BundleWriteException(
+        reservedBundleIdMessage(bundle.manifest.id),
+        uri: Uri.directory(mbdPath),
+      );
+    }
     final integrityUpdated = computeIntegrity || signer != null
         ? _withComputedIntegrity(bundle, mbdPath, signer: signer)
         : bundle;

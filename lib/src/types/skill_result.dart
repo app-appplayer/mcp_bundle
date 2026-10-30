@@ -45,6 +45,10 @@ class SkillResult {
   /// Execution metadata.
   final ExecutionMetadata metadata;
 
+  /// The value an `output` step returned (bundle spec 03 §3.5.1), or null
+  /// when the procedure returned none.
+  final dynamic output;
+
   const SkillResult({
     required this.claims,
     this.actions,
@@ -57,6 +61,7 @@ class SkillResult {
     this.ui,
     this.artifacts,
     required this.metadata,
+    this.output,
   });
 
   /// Create a success result.
@@ -71,6 +76,7 @@ class SkillResult {
     String? policyVersion,
     Map<String, dynamic>? ui,
     List<Artifact>? artifacts,
+    dynamic output,
   }) {
     return SkillResult(
       claims: claims,
@@ -83,6 +89,7 @@ class SkillResult {
       policyVersion: policyVersion,
       ui: ui,
       artifacts: artifacts,
+      output: output,
     );
   }
 
@@ -229,6 +236,7 @@ class SkillResult {
           .toList(),
       metadata:
           ExecutionMetadata.fromJson(json['metadata'] as Map<String, dynamic>),
+      output: json['output'],
     );
   }
 
@@ -248,6 +256,7 @@ class SkillResult {
         if (artifacts != null)
           'artifacts': artifacts!.map((e) => e.toJson()).toList(),
         'metadata': metadata.toJson(),
+        if (output != null) 'output': output,
       };
 
   /// Check if result represents success.

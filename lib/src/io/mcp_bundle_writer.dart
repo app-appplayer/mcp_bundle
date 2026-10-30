@@ -13,6 +13,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../models/bundle.dart';
+import '../models/reserved_bundle_ids.dart';
 import 'bundle_resources.dart';
 import 'exceptions.dart';
 
@@ -137,6 +138,12 @@ class McpBundleWriter {
     String absRoot, {
     required int indent,
   }) async {
+    if (isReservedBundleId(bundle.manifest.id)) {
+      throw BundleWriteException(
+        reservedBundleIdMessage(bundle.manifest.id),
+        uri: Uri.directory(absRoot),
+      );
+    }
     final manifestFile =
         File('$absRoot${Platform.pathSeparator}$manifestEntry');
     final encoder = indent > 0

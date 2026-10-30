@@ -196,6 +196,10 @@ class ToolEntry {
   /// unit — the host attaches and filters by it; the tool does not.
   final bool scoped;
 
+  /// MCP tool annotations the author declares for this tool. `null` = no
+  /// hints declared.
+  final ToolAnnotations? annotations;
+
   /// Free-form metadata for host-specific extension.
   final Map<String, dynamic> metadata;
 
@@ -210,6 +214,7 @@ class ToolEntry {
     this.agentScope,
     this.accessRight,
     this.scoped = false,
+    this.annotations,
     this.metadata = const {},
   });
 
@@ -226,6 +231,10 @@ class ToolEntry {
       agentScope: (json['agentScope'] as List?)?.cast<String>(),
       accessRight: json['accessRight'] as String?,
       scoped: json['scoped'] as bool? ?? false,
+      annotations: json['annotations'] == null
+          ? null
+          : ToolAnnotations.fromJson(
+              (json['annotations'] as Map).cast<String, dynamic>()),
       metadata:
           (json['metadata'] as Map?)?.cast<String, dynamic>() ?? const {},
     );
@@ -243,6 +252,7 @@ class ToolEntry {
         if (agentScope != null) 'agentScope': agentScope,
         if (accessRight != null) 'accessRight': accessRight,
         if (scoped) 'scoped': true,
+        if (annotations != null) 'annotations': annotations!.toJson(),
         if (metadata.isNotEmpty) 'metadata': metadata,
       };
 
@@ -258,6 +268,7 @@ class ToolEntry {
     List<String>? agentScope,
     String? accessRight,
     bool? scoped,
+    ToolAnnotations? annotations,
     Map<String, dynamic>? metadata,
   }) {
     return ToolEntry(
@@ -271,7 +282,75 @@ class ToolEntry {
       agentScope: agentScope ?? this.agentScope,
       accessRight: accessRight ?? this.accessRight,
       scoped: scoped ?? this.scoped,
+      annotations: annotations ?? this.annotations,
       metadata: metadata ?? this.metadata,
+    );
+  }
+}
+
+/// MCP tool annotations a bundle declares for one tool.
+///
+/// Hints about the tool's behavior, written by the bundle author and carried
+/// to `tools/list`. Every field is optional and an omitted hint is
+/// `null`, not `false`. A host treats them as a declaration, never as proof.
+class ToolAnnotations {
+  /// Human-readable title of the tool.
+  final String? title;
+
+  /// `true` = the tool does not change its environment.
+  final bool? readOnlyHint;
+
+  /// `true` = the tool may perform destructive updates.
+  final bool? destructiveHint;
+
+  /// `true` = calling again with the same arguments has no further effect.
+  final bool? idempotentHint;
+
+  /// `true` = the tool reaches entities outside the app's own closed set.
+  final bool? openWorldHint;
+
+  const ToolAnnotations({
+    this.title,
+    this.readOnlyHint,
+    this.destructiveHint,
+    this.idempotentHint,
+    this.openWorldHint,
+  });
+
+  /// Create from JSON.
+  factory ToolAnnotations.fromJson(Map<String, dynamic> json) {
+    return ToolAnnotations(
+      title: json['title'] as String?,
+      readOnlyHint: json['readOnlyHint'] as bool?,
+      destructiveHint: json['destructiveHint'] as bool?,
+      idempotentHint: json['idempotentHint'] as bool?,
+      openWorldHint: json['openWorldHint'] as bool?,
+    );
+  }
+
+  /// Convert to JSON. Fields that are not set are left out.
+  Map<String, dynamic> toJson() => {
+        if (title != null) 'title': title,
+        if (readOnlyHint != null) 'readOnlyHint': readOnlyHint,
+        if (destructiveHint != null) 'destructiveHint': destructiveHint,
+        if (idempotentHint != null) 'idempotentHint': idempotentHint,
+        if (openWorldHint != null) 'openWorldHint': openWorldHint,
+      };
+
+  /// Create a copy with modifications.
+  ToolAnnotations copyWith({
+    String? title,
+    bool? readOnlyHint,
+    bool? destructiveHint,
+    bool? idempotentHint,
+    bool? openWorldHint,
+  }) {
+    return ToolAnnotations(
+      title: title ?? this.title,
+      readOnlyHint: readOnlyHint ?? this.readOnlyHint,
+      destructiveHint: destructiveHint ?? this.destructiveHint,
+      idempotentHint: idempotentHint ?? this.idempotentHint,
+      openWorldHint: openWorldHint ?? this.openWorldHint,
     );
   }
 }

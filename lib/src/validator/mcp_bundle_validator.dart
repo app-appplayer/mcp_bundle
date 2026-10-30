@@ -6,6 +6,7 @@ library;
 
 import '../models/bundle.dart';
 import '../models/access_right.dart';
+import '../models/bundle_arg.dart';
 import '../models/manifest.dart';
 import '../models/ui_section.dart';
 import '../models/flow_section.dart';
@@ -26,6 +27,7 @@ import '../models/integrity.dart';
 import '../models/workflows_section.dart';
 import '../expression/lexer.dart';
 import '../expression/parser.dart';
+import '../models/reserved_bundle_ids.dart';
 import 'validation_result.dart';
 
 /// Error codes for MCP bundle validation.
@@ -203,6 +205,12 @@ class McpBundleValidator {
           code: McpValidationCodes.invalidPattern,
           message:
               'Invalid bundle ID format: must be lowercase with dots/underscores',
+          location: 'manifest.id',
+        ));
+      } else if (isReservedBundleId(manifest.id)) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.invalidValue,
+          message: reservedBundleIdMessage(manifest.id),
           location: 'manifest.id',
         ));
       }
@@ -1375,6 +1383,10 @@ class McpBundleValidator {
         ));
       }
 
+      if (tool.kind == ToolKind.mcp) {
+        errors.addAll(_validateMcpToolTarget(tool.target, '$path.target'));
+      }
+
       // Duplicate name check (within section)
       if (tool.name.isNotEmpty) {
         if (toolNames.contains(tool.name)) {
@@ -1385,6 +1397,46 @@ class McpBundleValidator {
           ));
         }
         toolNames.add(tool.name);
+      }
+    }
+
+    return errors;
+  }
+
+  /// Bundle-file references in a `kind: mcp` tool's target (spec 04 §4.5.1):
+  /// `args` elements follow `bundleArgIssue`; `${__dirname}` is not allowed
+  /// in the other string fields (any other `${` there is left alone).
+  static List<ValidationError> _validateMcpToolTarget(
+    Map<String, dynamic> target,
+    String path,
+  ) {
+    final errors = <ValidationError>[];
+
+    final args = target['args'];
+    if (args is List) {
+      for (var j = 0; j < args.length; j++) {
+        final arg = args[j];
+        if (arg is! String) continue;
+        final issue = bundleArgIssue(arg);
+        if (issue != null) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.invalidValue,
+            message: 'Invalid bundle file reference in args: $issue',
+            location: '$path.args[$j]',
+          ));
+        }
+      }
+    }
+
+    for (final field in const ['command', 'url', 'tool']) {
+      final value = target[field];
+      if (value is String && value.contains(bundleDirToken)) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.invalidValue,
+          message: '$bundleDirToken is allowed in args only, not in '
+              '$field',
+          location: '$path.$field',
+        ));
       }
     }
 

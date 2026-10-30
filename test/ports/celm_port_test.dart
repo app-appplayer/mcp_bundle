@@ -157,6 +157,25 @@ void main() {
       expect(JudgedConclusion.fromJson(remote.toJson()).reasonerRemote, isTrue);
     });
 
+    test('the domain pack a judgment used is recorded, and optional', () {
+      final withPack = JudgedConclusion(
+        id: 'c4',
+        runId: 'r1',
+        statement: 'x',
+        at: DateTime.utc(2026),
+        confidence: 0.9,
+        reasoner: 'rules:lab',
+        pack: 'lab-panel',
+        packVersion: '2026.10',
+      );
+      final back = JudgedConclusion.fromJson(withPack.toJson());
+      expect(back.pack, 'lab-panel');
+      expect(back.packVersion, '2026.10');
+      expect(judged.toJson().containsKey('pack'), isFalse);
+      expect(judged.toJson().containsKey('packVersion'), isFalse);
+      expect(JudgedConclusion.fromJson(judged.toJson()).pack, isNull);
+    });
+
     test('the two are separate types, so a consumer cannot conflate them', () {
       final all = <CelmConclusion>[observed, judged];
       expect(all.whereType<ObservedConclusion>(), hasLength(1));

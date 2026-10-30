@@ -14,6 +14,7 @@ import '../../mcp_bundle.dart'
     show McpBundle, BundleManifest, BundleType;
 import '../io/bundle_file_store.dart';
 import '../io/exceptions.dart';
+import '../models/reserved_bundle_ids.dart';
 import '../models/integrity.dart' as schema;
 import '../utils/canonicalization.dart';
 import '../utils/integrity.dart' as hash;
@@ -412,6 +413,9 @@ class McpBundleInstaller {
     final m = bundle.manifest;
     if (m.id.isEmpty) {
       throw BundleFormatException('manifest.id is empty');
+    }
+    if (isReservedBundleId(m.id)) {
+      throw BundleFormatException(reservedBundleIdMessage(m.id));
     }
     if (m.name.isEmpty) {
       throw BundleFormatException('manifest.name is empty');

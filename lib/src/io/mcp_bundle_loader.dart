@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'bundle_file_store.dart';
+import '../models/reserved_bundle_ids.dart';
 import '../models/agent_section.dart';
 import '../models/asset.dart';
 import '../models/binding.dart';
@@ -451,6 +452,9 @@ class McpBundleLoader {
       // Validate required fields
       if (manifest.id.isEmpty) {
         errors.add(BundleMissingFieldException('manifest.id'));
+      } else if (isReservedBundleId(manifest.id)) {
+        errors.add(BundleInvalidValueException('manifest.id', manifest.id,
+            'an id not reserved for a host capability'));
       }
       if (manifest.name.isEmpty) {
         errors.add(BundleMissingFieldException('manifest.name'));

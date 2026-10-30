@@ -426,6 +426,28 @@ void main() {
       expect(fragment.sourceOffset, equals(10));
       expect(fragment.sourceLength, equals(18));
     });
+
+    test('verbatim, emphasis and entityHints default to off and empty', () {
+      const fragment =
+          EvidenceFragment(text: 't', type: 'fact', confidence: 0.5);
+      expect(fragment.verbatim, isFalse);
+      expect(fragment.emphasis, isFalse);
+      expect(fragment.entityHints, isEmpty);
+    });
+
+    test('carries verbatim, emphasis and entityHints when given', () {
+      const fragment = EvidenceFragment(
+        text: 'Ship on Friday',
+        type: 'decision',
+        confidence: 0.9,
+        verbatim: true,
+        emphasis: true,
+        entityHints: ['release'],
+      );
+      expect(fragment.verbatim, isTrue);
+      expect(fragment.emphasis, isTrue);
+      expect(fragment.entityHints, ['release']);
+    });
   });
 
   // ===========================================================================

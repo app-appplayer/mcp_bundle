@@ -1,3 +1,56 @@
+## [0.4.12] - 2026-10-25
+
+### Changed — reserved host ids
+- `manifest.id` equal to a host capability id is refused: `browser`, `form`,
+  `ingest`, `io`, `fs`, `db`, `secure`, `secret`, `channel`, `canvas`,
+  `analysis`, `celm`, `kv`, `mcp`, `bk`, `host`, `studio`, `workbench`, `hub`,
+  `approval`. A bundle's tools are named
+  `<id>.<verb>`, the place a capability's tools occupy; a bundle with one of
+  these ids would shadow them. The whole id is compared (`io.foo` is a
+  different name). The validator reports `INVALID_VALUE` at `manifest.id`;
+  `McpBundleLoader` records `BundleInvalidValueException`;
+  `McpBundleInstaller` throws `BundleFormatException`; `McpBundleWriter` and
+  `McpBundlePacker` throw `BundleWriteException`.
+
+### Added
+- `renderInterpolation`, `renderInterpolatedValue` and `singleInterpolationExpression`: `${...}` interpolation over any evaluator callback (bundle spec 11 §11.7). A string that is exactly one `${...}` keeps the value's type inside maps and lists; `\$` is a literal dollar sign; a failing expression renders as the empty string. The skill runtime and the behavior engine use them, so both apply one rule.
+- `parseJsonValue` and the built-in `parseJson` now read JSON with `dart:convert` and remove one surrounding code fence (a model often answers inside one). Text that is not valid JSON fails the evaluation instead of coming back as `null` or a half-read value; `null` still returns `null`. Bundle spec 11 §11.5 describes it.
+- `SkillResult.output`: the value an `output` step returned (bundle spec 03
+  §3.5.1). Optional, omitted from the JSON form when null, so existing results
+  decode and encode unchanged. The spec also now defines skill procedure steps
+  (flow, `branch`, `loop`, `output`, `isError`) and its `prompt` example uses
+  the `prompt` key the runtime reads.
+- Knowledge statement fields (bundle spec 09 §9.1.2.1): `statementKindKey`
+  (`statementKind`), `statementVerbatimKey`, `statementEmphasisKey`, the
+  `statementKinds` set (`decision`, `task`, `question`, `state`, `fact`,
+  `insight`) and the readers `statementKindOf`, `isVerbatimStatement`,
+  `isEmphasizedStatement`. A convention for `FactRecord.content`; nothing is
+  required of existing facts, and `content.kind` is deliberately not read.
+- `EvidenceFragment.verbatim`, `emphasis` and `entityHints` (optional, default
+  `false`, `false`, empty): a structured evidence extractor marks a unit that
+  is the source's exact words, one the source stressed, and the names it is
+  about. Existing constructions and `EvidencePort` implementations are
+  unaffected.
+- Tool `annotations` (bundle spec 04 §4.2.1): `ToolEntry.annotations` is a
+  `ToolAnnotations` with `title` and the MCP hints `readOnlyHint`,
+  `destructiveHint`, `idempotentHint`, `openWorldHint`. Optional; omitted from
+  the JSON form when null, so existing bundles decode and encode unchanged.
+  Packing no longer drops it from `manifest.json`.
+- Bundle files in a stdio tool (bundle spec 04 §4.5.1): an element of a
+  `kind: mcp` tool's `target.args` may be `<option>${__dirname}/<path>`, a
+  file the bundle carries. The validator reports `INVALID_VALUE` at
+  `tools.tools[i].target.args[j]` for a form that is not accepted (a path that
+  leaves the bundle, any other `${`) and when the token is in `command`, `url`
+  or `tool`. `bundleDirToken`, `bundleArgIssue(arg)` and
+  `resolveBundleArg(arg, bundleDir, {separator})` are the textual helpers;
+  the host checks that the file exists and stays inside the directory.
+  `resolveBundleArg` drops trailing separators on the directory and refuses an
+  empty one.
+- `reservedBundleIds` and `isReservedBundleId(id)`.
+- `JudgedConclusion.pack` and `packVersion` — the domain pack a judgment
+  was made with. Optional; omitted from the JSON form when null, so
+  existing records decode and encode unchanged.
+
 ## [0.4.11] - 2026-10-09
 
 ### Changed — tool `kind` is required (bundle spec 04 §4.2)
