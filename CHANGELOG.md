@@ -1,3 +1,15 @@
+## [0.4.13] - 2026-11-01 - Organization section, loader keeps `behavior`
+
+### Fixed
+- `McpBundleLoader` (`fromJson`, `loadFile`, `loadDirectory`, `loadStore`) passed no `behavior` section on to the bundle, so a bundle read from disk had `bundle.behavior == null` while `McpBundle.fromJson` kept it. The loader now parses and hands over `behavior`. A `behavior` or `organization` section with a malformed shape is now reported as a section error like every other section (it was dropped before).
+- A top-level key the model does not recognise is still kept under `extensions._unmodeledTopLevel`, and its name is now also added to `_loadWarnings`.
+
+### Added
+- `OrganizationSection` (`organization`): `workspaces` (id, kind, title, locale, timezone, parentId, leadMemberId, memberIds, shares `{to, kinds?}`, archivedAt, createdAt, presentation), `members` (person or agent; agents point at an `agents` definition by `agentId` and at a host-held credential by `credentialRef`), `tasks` (oneOff, recurring with `schedule`, sustained) and `triggers` (`on {event, when?}` starts a `process` or a `task`). Definitions only. Omitted from JSON when absent, so bundles without it read and write as before. Spec: `03_Sections.md` §3.19.
+- `BehaviorStepDef.assignee` and `BehaviorStepDef.gate` (`BehaviorGate`: `kind` `approval|philosophy|quality`, `approvers`), both optional and omitted from JSON when absent.
+- `McpBundle.knownTopLevelKeys`: the single list of recognised top-level keys, shared by `McpBundle.fromJson` and the loader.
+- Validation: the `organization` section (unique ids, required fields, enum values, references inside the section, a parent cycle among the bundle's own workspaces, a recurring task without `schedule.cron`, empty share `kinds`) and `gate.kind` are errors; an `agentId`, `skillIds`, process start target, `assignee` or approver that does not resolve is a warning, because the definition may live in a shared pool bundle.
+
 ## [0.4.12] - 2026-10-25
 
 ### Changed — reserved host ids

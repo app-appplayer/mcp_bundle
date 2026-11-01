@@ -15,6 +15,7 @@ import 'bundle_file_store.dart';
 import '../models/reserved_bundle_ids.dart';
 import '../models/agent_section.dart';
 import '../models/asset.dart';
+import '../models/behavior_section.dart';
 import '../models/binding.dart';
 import '../models/bundle.dart';
 import '../models/chat_section.dart';
@@ -25,6 +26,7 @@ import '../models/flow_section.dart';
 import '../models/integrity.dart';
 import '../models/knowledge.dart';
 import '../models/manifest.dart';
+import '../models/organization_section.dart';
 import '../models/philosophy_section.dart';
 import '../models/pipelines_section.dart';
 import '../models/policy.dart';
@@ -135,6 +137,8 @@ class _ParsedSections {
   final WorkflowsSection? workflows;
   final PipelinesSection? pipelines;
   final RunbooksSection? runbooks;
+  final BehaviorSection? behavior;
+  final OrganizationSection? organization;
   final ToolsSection? tools;
   final RequiresSection? requires;
   final FactGraphSchema? factGraphSchema;
@@ -161,6 +165,8 @@ class _ParsedSections {
     this.workflows,
     this.pipelines,
     this.runbooks,
+    this.behavior,
+    this.organization,
     this.tools,
     this.requires,
     this.factGraphSchema,
@@ -223,19 +229,18 @@ class McpBundleLoader {
     // emitter (`McpBundle.toJson`) re-spreads these keys back to the
     // top level on write. Keep this set in sync with the typed slots
     // McpBundle exposes (plus the reserved `extensions` channel).
-    const knownTopLevel = <String>{
-      'schemaVersion', 'manifest', 'ui', 'flow', 'skills', 'assets',
-      'knowledge', 'bindings', 'tests', 'policies', 'profiles',
-      'philosophy', 'agents', 'facts', 'workflows', 'pipelines',
-      'runbooks', 'tools', 'requires', 'factGraphSchema',
-      'factGraphSection', 'compatibility', 'integrity', 'chat',
-      'wiring', 'settings', 'extensions',
-    };
     final unmodeled = <String, dynamic>{
       for (final e in json.entries)
-        if (!knownTopLevel.contains(e.key) && !e.key.startsWith('_'))
+        if (!McpBundle.knownTopLevelKeys.contains(e.key) &&
+            !e.key.startsWith('_'))
           e.key: e.value,
     };
+    if (unmodeled.isNotEmpty) {
+      warnings.add(
+        'Unmodeled top-level keys kept under extensions: '
+        '${unmodeled.keys.join(', ')}',
+      );
+    }
     final extensions = <String, dynamic>{
       if (rawExtensions is Map<String, dynamic>) ...rawExtensions,
       if (unmodeled.isNotEmpty) '_unmodeledTopLevel': unmodeled,
@@ -263,6 +268,8 @@ class McpBundleLoader {
       workflows: sections.workflows,
       pipelines: sections.pipelines,
       runbooks: sections.runbooks,
+      behavior: sections.behavior,
+      organization: sections.organization,
       tools: sections.tools,
       requires: sections.requires,
       factGraphSchema: sections.factGraphSchema,
@@ -620,6 +627,20 @@ class McpBundleLoader {
       errors,
       warnings,
     );
+    final behavior = _parseSection<BehaviorSection>(
+      json,
+      'behavior',
+      BehaviorSection.fromJson,
+      errors,
+      warnings,
+    );
+    final organization = _parseSection<OrganizationSection>(
+      json,
+      'organization',
+      OrganizationSection.fromJson,
+      errors,
+      warnings,
+    );
     final tools = _parseSection<ToolsSection>(
       json,
       'tools',
@@ -702,6 +723,8 @@ class McpBundleLoader {
       workflows: workflows,
       pipelines: pipelines,
       runbooks: runbooks,
+      behavior: behavior,
+      organization: organization,
       tools: tools,
       requires: requires,
       factGraphSchema: factGraphSchema,

@@ -30,6 +30,7 @@ import 'ui_section.dart';
 import 'wiring_section.dart';
 import 'workflows_section.dart';
 import 'behavior_section.dart';
+import 'organization_section.dart';
 
 /// A complete MCP Bundle containing all packaged resources.
 class McpBundle {
@@ -91,6 +92,10 @@ class McpBundle {
   /// Behavior section — unified behavior definitions (the successor to
   /// flow/pipeline/runbook), carried inline under the `behavior` key.
   final BehaviorSection? behavior;
+
+  /// Organization section — workspace tree, members, task definitions and
+  /// triggers, carried inline under the `organization` key.
+  final OrganizationSection? organization;
 
   /// Tools section — host-callable tool entries (host builtin / MCP /
   /// cloud / bundled JS) carried inline in `manifest.json` under the
@@ -188,6 +193,7 @@ class McpBundle {
     this.pipelines,
     this.runbooks,
     this.behavior,
+    this.organization,
     this.tools,
     this.requires,
     this.factGraphSchema,
@@ -258,6 +264,10 @@ class McpBundle {
       behavior: json['behavior'] != null
           ? BehaviorSection.fromJson(json['behavior'] as Map<String, dynamic>)
           : null,
+      organization: json['organization'] != null
+          ? OrganizationSection.fromJson(
+              json['organization'] as Map<String, dynamic>)
+          : null,
       tools: json['tools'] != null
           ? ToolsSection.fromJson(json['tools'] as Map<String, dynamic>)
           : null,
@@ -295,6 +305,19 @@ class McpBundle {
     );
   }
 
+  /// Top-level keys the model recognises. Shared by [McpBundle.fromJson]
+  /// and the disk loader so the two cannot drift apart; keep it in sync
+  /// with the typed slots above (plus the reserved `extensions` channel).
+  static const Set<String> knownTopLevelKeys = {
+    'schemaVersion', 'manifest', 'ui', 'flow', 'skills', 'assets',
+    'knowledge', 'bindings', 'tests', 'policies', 'profiles',
+    'philosophy', 'agents', 'facts', 'workflows', 'pipelines',
+    'runbooks', 'behavior', 'organization', 'tools', 'requires',
+    'factGraphSchema',
+    'factGraphSection', 'compatibility', 'integrity', 'chat',
+    'wiring', 'settings', 'extensions',
+  };
+
   /// Merge author-declared `extensions` with any top-level key the
   /// model does not yet recognise (forward-compat — bundles
   /// authored against a future spec extension round-trip through
@@ -302,17 +325,9 @@ class McpBundle {
   /// land under reserved `_unmodeledTopLevel` and are re-spread
   /// back to the top level by [toJson].
   static Map<String, dynamic> _absorbExtensions(Map<String, dynamic> json) {
-    const knownTopLevel = <String>{
-      'schemaVersion', 'manifest', 'ui', 'flow', 'skills', 'assets',
-      'knowledge', 'bindings', 'tests', 'policies', 'profiles',
-      'philosophy', 'agents', 'facts', 'workflows', 'pipelines',
-      'runbooks', 'behavior', 'tools', 'requires', 'factGraphSchema',
-      'factGraphSection', 'compatibility', 'integrity', 'chat',
-      'wiring', 'settings', 'extensions',
-    };
     final unmodeled = <String, dynamic>{
       for (final e in json.entries)
-        if (!knownTopLevel.contains(e.key) && !e.key.startsWith('_'))
+        if (!knownTopLevelKeys.contains(e.key) && !e.key.startsWith('_'))
           e.key: e.value,
     };
     final raw = json['extensions'];
@@ -361,6 +376,7 @@ class McpBundle {
       if (pipelines != null) 'pipelines': pipelines!.toJson(),
       if (runbooks != null) 'runbooks': runbooks!.toJson(),
       if (behavior != null) 'behavior': behavior!.toJson(),
+      if (organization != null) 'organization': organization!.toJson(),
       if (tools != null) 'tools': tools!.toJson(),
       if (requires != null) 'requires': requires!.toJson(),
       if (factGraphSchema != null) 'factGraphSchema': factGraphSchema!.toJson(),
@@ -413,6 +429,7 @@ class McpBundle {
     PipelinesSection? pipelines,
     RunbooksSection? runbooks,
     BehaviorSection? behavior,
+    OrganizationSection? organization,
     ToolsSection? tools,
     RequiresSection? requires,
     FactGraphSchema? factGraphSchema,
@@ -445,6 +462,7 @@ class McpBundle {
       pipelines: pipelines ?? this.pipelines,
       runbooks: runbooks ?? this.runbooks,
       behavior: behavior ?? this.behavior,
+      organization: organization ?? this.organization,
       tools: tools ?? this.tools,
       requires: requires ?? this.requires,
       factGraphSchema: factGraphSchema ?? this.factGraphSchema,
@@ -478,6 +496,7 @@ class McpBundle {
       pipelines != null ||
       runbooks != null ||
       behavior != null ||
+      organization != null ||
       tools != null ||
       requires != null ||
       factGraphSchema != null ||
@@ -505,6 +524,7 @@ class McpBundle {
     if (pipelines != null) sections.add('pipelines');
     if (runbooks != null) sections.add('runbooks');
     if (behavior != null) sections.add('behavior');
+    if (organization != null) sections.add('organization');
     if (tools != null) sections.add('tools');
     if (requires != null) sections.add('requires');
     if (factGraphSchema != null) sections.add('factGraphSchema');

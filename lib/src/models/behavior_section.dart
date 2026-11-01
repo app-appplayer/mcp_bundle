@@ -98,7 +98,8 @@ class BehaviorDefinition {
 }
 
 /// A single behavior step — the public step contract
-/// `{ id, do, when, then, dependsOn, onFailure }`.
+/// `{ id, do, when, then, dependsOn, onFailure }` plus the optional
+/// `assignee` and `gate`.
 class BehaviorStepDef {
   /// Unique id within the definition.
   final String id;
@@ -122,6 +123,13 @@ class BehaviorStepDef {
   /// Step id to jump to when the action fails. Absent → the run fails.
   final String? onFailure;
 
+  /// Member id responsible for the step (`organization.members[*].id`).
+  final String? assignee;
+
+  /// Who decides before the step proceeds. Data, not an expression, so it
+  /// is not part of [when] / [then].
+  final BehaviorGate? gate;
+
   const BehaviorStepDef({
     required this.id,
     this.action,
@@ -129,6 +137,8 @@ class BehaviorStepDef {
     this.then = const {},
     this.dependsOn = const [],
     this.onFailure,
+    this.assignee,
+    this.gate,
   });
 
   factory BehaviorStepDef.fromJson(Map<String, dynamic> json) {
@@ -143,6 +153,11 @@ class BehaviorStepDef {
       dependsOn:
           (json['dependsOn'] as List?)?.map((e) => '$e').toList() ?? const [],
       onFailure: json['onFailure'] as String?,
+      assignee: json['assignee'] as String?,
+      gate: json['gate'] is Map
+          ? BehaviorGate.fromJson(
+              Map<String, dynamic>.from(json['gate'] as Map))
+          : null,
     );
   }
 
@@ -153,5 +168,38 @@ class BehaviorStepDef {
         if (then.isNotEmpty) 'then': then,
         if (dependsOn.isNotEmpty) 'dependsOn': dependsOn,
         if (onFailure != null) 'onFailure': onFailure,
+        if (assignee != null) 'assignee': assignee,
+        if (gate != null) 'gate': gate!.toJson(),
+      };
+}
+
+/// Gate kinds.
+class BehaviorGateKind {
+  static const String approval = 'approval';
+  static const String philosophy = 'philosophy';
+  static const String quality = 'quality';
+
+  static const List<String> values = [approval, philosophy, quality];
+}
+
+/// A step gate: who decides before the step proceeds.
+class BehaviorGate {
+  /// `approval`, `philosophy` or `quality` (see [BehaviorGateKind]).
+  final String kind;
+
+  /// Member or workspace ids who may approve. Empty = an open gate.
+  final List<String> approvers;
+
+  const BehaviorGate({required this.kind, this.approvers = const []});
+
+  factory BehaviorGate.fromJson(Map<String, dynamic> json) => BehaviorGate(
+        kind: json['kind'] as String? ?? '',
+        approvers:
+            (json['approvers'] as List?)?.map((e) => '$e').toList() ?? const [],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind,
+        if (approvers.isNotEmpty) 'approvers': approvers,
       };
 }

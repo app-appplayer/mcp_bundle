@@ -17,6 +17,8 @@ import '../models/binding.dart';
 import '../models/facts_section.dart';
 import '../models/pipelines_section.dart';
 import '../models/profile_section.dart';
+import '../models/behavior_section.dart';
+import '../models/organization_section.dart';
 import '../models/runbooks_section.dart';
 import '../models/test_section.dart';
 import '../models/requires_section.dart';
@@ -170,6 +172,12 @@ class McpBundleValidator {
     }
     if (bundle.runbooks != null) {
       errors.addAll(_validateRunbooksSection(bundle.runbooks!));
+    }
+    if (bundle.organization != null) {
+      errors.addAll(_validateOrganizationSection(bundle.organization!));
+    }
+    if (bundle.behavior != null) {
+      errors.addAll(_validateBehaviorGates(bundle.behavior!));
     }
     if (bundle.tools != null) {
       errors.addAll(
@@ -1339,6 +1347,197 @@ class McpBundleValidator {
     return errors;
   }
 
+  // ==================== Behavior Gate Validation ====================
+
+  static List<ValidationError> _validateBehaviorGates(
+    BehaviorSection behavior,
+  ) {
+    final errors = <ValidationError>[];
+    for (var i = 0; i < behavior.definitions.length; i++) {
+      final steps = behavior.definitions[i].steps;
+      for (var j = 0; j < steps.length; j++) {
+        final gate = steps[j].gate;
+        if (gate != null && !BehaviorGateKind.values.contains(gate.kind)) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.invalidValue,
+            message: 'Gate kind must be one of '
+                '${BehaviorGateKind.values.join(', ')}: "${gate.kind}"',
+            location: 'behavior.definitions[$i].steps[$j].gate.kind',
+          ));
+        }
+      }
+    }
+    return errors;
+  }
+
+  // ==================== Organization Section Validation ====================
+
+  static List<ValidationError> _validateOrganizationSection(
+    OrganizationSection org,
+  ) {
+    final errors = <ValidationError>[];
+
+    void missing(String what, String location) =>
+        errors.add(ValidationError(
+          code: McpValidationCodes.missingRequired,
+          message: '$what is required',
+          location: location,
+        ));
+
+    void unknown(String what, String id, String location) =>
+        errors.add(ValidationError(
+          code: McpValidationCodes.unknownReference,
+          message: 'Unknown $what reference: $id',
+          location: location,
+        ));
+
+    void duplicates(String what, Iterable<String> ids, String list) {
+      final seen = <String>{};
+      var i = 0;
+      for (final id in ids) {
+        if (id.isNotEmpty && !seen.add(id)) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.duplicateId,
+            message: 'Duplicate $what id: $id',
+            location: '$list[$i].id',
+          ));
+        }
+        i++;
+      }
+    }
+
+    duplicates('workspace', org.workspaces.map((w) => w.id),
+        'organization.workspaces');
+    duplicates(
+        'member', org.members.map((m) => m.id), 'organization.members');
+    duplicates('task', org.tasks.map((t) => t.id), 'organization.tasks');
+    duplicates(
+        'trigger', org.triggers.map((t) => t.id), 'organization.triggers');
+
+    final workspaceIds = {for (final w in org.workspaces) w.id};
+    final memberIds = {for (final m in org.members) m.id};
+    final taskIds = {for (final t in org.tasks) t.id};
+
+    for (var i = 0; i < org.workspaces.length; i++) {
+      final w = org.workspaces[i];
+      final path = 'organization.workspaces[$i]';
+      if (w.id.isEmpty) missing('Workspace id', '$path.id');
+      if (w.kind.isEmpty) missing('Workspace kind', '$path.kind');
+      if (w.title.isEmpty) missing('Workspace title', '$path.title');
+      if (w.leadMemberId != null && !memberIds.contains(w.leadMemberId)) {
+        unknown('member', w.leadMemberId!, '$path.leadMemberId');
+      }
+      for (final id in w.memberIds) {
+        if (!memberIds.contains(id)) unknown('member', id, '$path.memberIds');
+      }
+      for (var j = 0; j < w.shares.length; j++) {
+        if (w.shares[j].to.isEmpty) {
+          missing('Share target', '$path.shares[$j].to');
+        }
+        if (w.shares[j].kinds != null && w.shares[j].kinds!.isEmpty) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.invalidValue,
+            message: 'Share kinds must not be an empty list; omit it to '
+                'share every kind',
+            location: '$path.shares[$j].kinds',
+          ));
+        }
+      }
+    }
+
+    // A parent may live in another bundle, so only a cycle among this
+    // section's own workspaces is an error.
+    final parentOf = {
+      for (final w in org.workspaces)
+        if (w.parentId != null) w.id: w.parentId!,
+    };
+    for (var i = 0; i < org.workspaces.length; i++) {
+      final start = org.workspaces[i].id;
+      var cursor = parentOf[start];
+      final walked = <String>{start};
+      while (cursor != null) {
+        if (!walked.add(cursor)) {
+          if (cursor == start) {
+            errors.add(ValidationError(
+              code: McpValidationCodes.circularReference,
+              message: 'Workspace parent chain loops back to $start',
+              location: 'organization.workspaces[$i].parentId',
+            ));
+          }
+          break;
+        }
+        cursor = parentOf[cursor];
+      }
+    }
+
+    for (var i = 0; i < org.members.length; i++) {
+      final m = org.members[i];
+      final path = 'organization.members[$i]';
+      if (m.id.isEmpty) missing('Member id', '$path.id');
+      if (m.displayName.isEmpty) {
+        missing('Member displayName', '$path.displayName');
+      }
+      if (!OrgMemberKind.values.contains(m.kind)) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.invalidValue,
+          message: 'Member kind must be one of '
+              '${OrgMemberKind.values.join(', ')}: "${m.kind}"',
+          location: '$path.kind',
+        ));
+      }
+    }
+
+    for (var i = 0; i < org.tasks.length; i++) {
+      final t = org.tasks[i];
+      final path = 'organization.tasks[$i]';
+      if (t.id.isEmpty) missing('Task id', '$path.id');
+      if (t.title.isEmpty) missing('Task title', '$path.title');
+      if (!OrgTaskKind.values.contains(t.kind)) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.invalidValue,
+          message: 'Task kind must be one of '
+              '${OrgTaskKind.values.join(', ')}: "${t.kind}"',
+          location: '$path.kind',
+        ));
+      }
+      if (!workspaceIds.contains(t.workspaceId)) {
+        unknown('workspace', t.workspaceId, '$path.workspaceId');
+      }
+      for (final id in t.assignees) {
+        if (!memberIds.contains(id)) unknown('member', id, '$path.assignees');
+      }
+      if (t.kind == OrgTaskKind.recurring &&
+          (t.schedule == null || t.schedule!.cron.isEmpty)) {
+        missing('Schedule cron for a recurring task', '$path.schedule');
+      }
+    }
+
+    for (var i = 0; i < org.triggers.length; i++) {
+      final t = org.triggers[i];
+      final path = 'organization.triggers[$i]';
+      if (t.id.isEmpty) missing('Trigger id', '$path.id');
+      if (t.on.event.isEmpty) missing('Trigger event', '$path.on.event');
+      if (!workspaceIds.contains(t.workspaceId)) {
+        unknown('workspace', t.workspaceId, '$path.workspaceId');
+      }
+      if (!OrgTriggerStart.kinds.contains(t.start.kind)) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.invalidValue,
+          message: 'Trigger start kind must be one of '
+              '${OrgTriggerStart.kinds.join(', ')}: "${t.start.kind}"',
+          location: '$path.start.kind',
+        ));
+      } else if (t.start.ref.isEmpty) {
+        missing('Trigger start ref', '$path.start.ref');
+      } else if (t.start.kind == OrgTriggerStart.task &&
+          !taskIds.contains(t.start.ref)) {
+        unknown('task', t.start.ref, '$path.start.ref');
+      }
+    }
+
+    return errors;
+  }
+
   // ==================== Tools Section Validation ====================
 
   static List<ValidationError> _validateToolsSection(
@@ -1817,6 +2016,79 @@ class McpBundleValidator {
 
     // Check for circular dependencies
     errors.addAll(_checkCircularDependencies(bundle));
+
+    // Behavior steps → organization members / workspaces. The member may
+    // live in a shared pool bundle, so an unresolved id is a warning.
+    if (bundle.behavior != null) {
+      final memberIds =
+          bundle.organization?.members.map((m) => m.id).toSet() ?? {};
+      final workspaceIds =
+          bundle.organization?.workspaces.map((w) => w.id).toSet() ?? {};
+      for (var i = 0; i < bundle.behavior!.definitions.length; i++) {
+        final steps = bundle.behavior!.definitions[i].steps;
+        for (var j = 0; j < steps.length; j++) {
+          final path = 'behavior.definitions[$i].steps[$j]';
+          final assignee = steps[j].assignee;
+          if (assignee != null && !memberIds.contains(assignee)) {
+            warnings.add(ValidationWarning(
+              code: McpValidationCodes.unknownReference,
+              message: 'Unknown member reference: $assignee',
+              location: '$path.assignee',
+            ));
+          }
+          for (final id in steps[j].gate?.approvers ?? const <String>[]) {
+            if (!memberIds.contains(id) && !workspaceIds.contains(id)) {
+              warnings.add(ValidationWarning(
+                code: McpValidationCodes.unknownReference,
+                message: 'Unknown approver reference: $id',
+                location: '$path.gate.approvers',
+              ));
+            }
+          }
+        }
+      }
+    }
+
+    // Organization → other sections. The definition may live in a shared
+    // pool bundle, so an unresolved id is a warning, not an error.
+    final org = bundle.organization;
+    if (org != null) {
+      final agentIds = bundle.agents?.agents.map((a) => a.id).toSet() ?? {};
+      final behaviorIds =
+          bundle.behavior?.definitions.map((d) => d.id).toSet() ?? {};
+      for (var i = 0; i < org.members.length; i++) {
+        final agentId = org.members[i].agentId;
+        if (agentId != null && !agentIds.contains(agentId)) {
+          warnings.add(ValidationWarning(
+            code: McpValidationCodes.unknownReference,
+            message: 'Unknown agent reference: $agentId',
+            location: 'organization.members[$i].agentId',
+          ));
+        }
+      }
+      for (var i = 0; i < org.tasks.length; i++) {
+        for (final skillId in org.tasks[i].skillIds) {
+          if (!skillIds.contains(skillId)) {
+            warnings.add(ValidationWarning(
+              code: McpValidationCodes.unknownReference,
+              message: 'Unknown skill reference: $skillId',
+              location: 'organization.tasks[$i].skillIds',
+            ));
+          }
+        }
+      }
+      for (var i = 0; i < org.triggers.length; i++) {
+        final start = org.triggers[i].start;
+        if (start.kind == OrgTriggerStart.process &&
+            !behaviorIds.contains(start.ref)) {
+          warnings.add(ValidationWarning(
+            code: McpValidationCodes.unknownReference,
+            message: 'Unknown process reference: ${start.ref}',
+            location: 'organization.triggers[$i].start.ref',
+          ));
+        }
+      }
+    }
 
     return errors;
   }
