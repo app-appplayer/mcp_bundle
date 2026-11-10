@@ -107,13 +107,13 @@ class ProfileOutput {
       contextId: json['contextId'] as String? ?? '',
       appraisal: json['appraisal'] is Map<String, dynamic>
           ? AppraisalResult.fromJson(json['appraisal'] as Map<String, dynamic>)
-          : AppraisalResult.empty(profileId: json['profileId'] as String? ?? ''),
+          : AppraisalResult.empty(
+              profileId: json['profileId'] as String? ?? ''),
       decision: json['decision'] is Map<String, dynamic>
           ? DecisionGuidance.fromJson(json['decision'] as Map<String, dynamic>)
           : DecisionGuidance.defaultProceed,
       expression: json['expression'] is Map<String, dynamic>
-          ? ExpressionStyle.fromJson(
-              json['expression'] as Map<String, dynamic>)
+          ? ExpressionStyle.fromJson(json['expression'] as Map<String, dynamic>)
           : ExpressionStyle.defaultStyle,
       formatted: json['formatted'] is Map<String, dynamic>
           ? FormattedResponse.fromJson(

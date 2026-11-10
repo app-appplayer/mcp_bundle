@@ -223,6 +223,25 @@ class OrgMemberKind {
   static const List<String> values = [person, agent];
 }
 
+/// An outside account a person signs in with to be a member: login proof,
+/// not identity (the member id is the identity).
+class OrgAccount {
+  /// The identity source, for example `hub`.
+  final String source;
+
+  /// The subject the source names the person by.
+  final String uid;
+
+  const OrgAccount({required this.source, required this.uid});
+
+  factory OrgAccount.fromJson(Map<String, dynamic> json) => OrgAccount(
+        source: json['source'] as String? ?? '',
+        uid: json['uid'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {'source': source, 'uid': uid};
+}
+
 /// A person or agent member.
 class OrgMember {
   /// `person` or `agent` (see [OrgMemberKind]).
@@ -243,6 +262,10 @@ class OrgMember {
   /// Person only: informational role labels.
   final List<String> roleLabels;
 
+  /// Person only: the outside accounts this person signs in with. Empty:
+  /// the member is reached only through an invitation the host issues.
+  final List<OrgAccount> accounts;
+
   /// Agent only: the `agents` definition id this member runs as.
   final String? agentId;
 
@@ -256,6 +279,7 @@ class OrgMember {
     this.tags = const [],
     this.email,
     this.roleLabels = const [],
+    this.accounts = const [],
     this.agentId,
     this.credentialRef,
   });
@@ -267,6 +291,7 @@ class OrgMember {
         tags: _strings(json['tags']),
         email: json['email'] as String?,
         roleLabels: _strings(json['roleLabels']),
+        accounts: _list(json['accounts'], OrgAccount.fromJson),
         agentId: json['agentId'] as String?,
         credentialRef: json['credentialRef'] as String?,
       );
@@ -278,6 +303,8 @@ class OrgMember {
         if (tags.isNotEmpty) 'tags': tags,
         if (email != null) 'email': email,
         if (roleLabels.isNotEmpty) 'roleLabels': roleLabels,
+        if (accounts.isNotEmpty)
+          'accounts': accounts.map((a) => a.toJson()).toList(),
         if (agentId != null) 'agentId': agentId,
         if (credentialRef != null) 'credentialRef': credentialRef,
       };

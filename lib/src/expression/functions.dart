@@ -171,11 +171,15 @@ class ExpressionFunctions {
     return 0;
   }
 
-  dynamic _upper(List<dynamic> args) => args.firstOrNull?.toString().toUpperCase();
-  dynamic _lower(List<dynamic> args) => args.firstOrNull?.toString().toLowerCase();
+  dynamic _upper(List<dynamic> args) =>
+      args.firstOrNull?.toString().toUpperCase();
+  dynamic _lower(List<dynamic> args) =>
+      args.firstOrNull?.toString().toLowerCase();
   dynamic _trim(List<dynamic> args) => args.firstOrNull?.toString().trim();
-  dynamic _trimStart(List<dynamic> args) => args.firstOrNull?.toString().trimLeft();
-  dynamic _trimEnd(List<dynamic> args) => args.firstOrNull?.toString().trimRight();
+  dynamic _trimStart(List<dynamic> args) =>
+      args.firstOrNull?.toString().trimLeft();
+  dynamic _trimEnd(List<dynamic> args) =>
+      args.firstOrNull?.toString().trimRight();
 
   dynamic _substring(List<dynamic> args) {
     final str = args.firstOrNull?.toString() ?? '';
@@ -292,7 +296,8 @@ class ExpressionFunctions {
     return math.pow(base, exp);
   }
 
-  dynamic _sqrt(List<dynamic> args) => math.sqrt((args.firstOrNull as num?) ?? 0);
+  dynamic _sqrt(List<dynamic> args) =>
+      math.sqrt((args.firstOrNull as num?) ?? 0);
   dynamic _log(List<dynamic> args) => math.log((args.firstOrNull as num?) ?? 1);
   dynamic _sin(List<dynamic> args) => math.sin((args.firstOrNull as num?) ?? 0);
   dynamic _cos(List<dynamic> args) => math.cos((args.firstOrNull as num?) ?? 0);
@@ -950,7 +955,8 @@ class ExpressionFunctions {
       return '[${val.map(_jsonEncode).join(',')}]';
     }
     if (val is Map) {
-      final entries = val.entries.map((e) => '"${e.key}":${_jsonEncode(e.value)}');
+      final entries =
+          val.entries.map((e) => '"${e.key}":${_jsonEncode(e.value)}');
       return '{${entries.join(',')}}';
     }
     return '"$val"';

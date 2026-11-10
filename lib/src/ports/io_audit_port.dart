@@ -140,14 +140,12 @@ class IoAuditRecord {
         'actorRole': actorRole,
         if (command != null) 'command': command!.toJson(),
         'deviceId': deviceId,
-        if (policyDecision != null)
-          'policyDecision': policyDecision!.toJson(),
+        if (policyDecision != null) 'policyDecision': policyDecision!.toJson(),
         if (policyTrace != null) 'policyTrace': policyTrace!.toJson(),
         if (resultStatus != null) 'resultStatus': resultStatus!.name,
         'requestedAt': requestedAt.toIso8601String(),
         if (executedAt != null) 'executedAt': executedAt!.toIso8601String(),
-        if (completedAt != null)
-          'completedAt': completedAt!.toIso8601String(),
+        if (completedAt != null) 'completedAt': completedAt!.toIso8601String(),
         if (stateBefore != null) 'stateBefore': stateBefore,
         if (stateAfter != null) 'stateAfter': stateAfter,
         if (metadata != null) 'metadata': metadata,

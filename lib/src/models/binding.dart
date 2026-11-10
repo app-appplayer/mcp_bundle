@@ -96,8 +96,8 @@ class DataBinding {
       id: json['id'] as String? ?? '',
       source: json['source'] as String? ?? '',
       target: json['target'] as String? ?? '',
-      direction: BindingDirection.fromString(
-          json['direction'] as String? ?? 'oneWay'),
+      direction:
+          BindingDirection.fromString(json['direction'] as String? ?? 'oneWay'),
       transform: json['transform'] as String?,
       condition: json['condition'] as String?,
       debounceMs: json['debounceMs'] as int?,

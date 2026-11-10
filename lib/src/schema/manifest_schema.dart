@@ -192,10 +192,9 @@ class SkillStep {
       type: StepType.fromString(json['type'] as String? ?? 'action'),
       config: json['config'] as Map<String, dynamic>? ?? {},
       condition: json['condition'] as String?,
-      next: (json['next'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
+      next:
+          (json['next'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              [],
     );
   }
 

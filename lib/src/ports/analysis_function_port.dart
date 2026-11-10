@@ -157,6 +157,12 @@ class AnalysisParameterSchema {
   /// Maximum value constraint.
   final dynamic max;
 
+  /// Whether a caller must pass the parameter. `false` for a parameter only
+  /// some methods read or that the function fills itself; the function
+  /// checks it where it needs it. `null`: required when there is no
+  /// [defaultValue] (see [isRequired]).
+  final bool? required;
+
   // NOT const - has dynamic fields
   AnalysisParameterSchema({
     required this.name,
@@ -165,7 +171,12 @@ class AnalysisParameterSchema {
     this.description,
     this.min,
     this.max,
+    this.required,
   });
+
+  /// Whether a call without this parameter is refused: [required] when set,
+  /// else whether no [defaultValue] is declared.
+  bool get isRequired => required ?? defaultValue == null;
 
   factory AnalysisParameterSchema.fromJson(Map<String, dynamic> json) {
     return AnalysisParameterSchema(
@@ -175,6 +186,7 @@ class AnalysisParameterSchema {
       description: json['description'] as String?,
       min: json['min'],
       max: json['max'],
+      required: json['required'] as bool?,
     );
   }
 
@@ -185,6 +197,7 @@ class AnalysisParameterSchema {
         if (description != null) 'description': description,
         if (min != null) 'min': min,
         if (max != null) 'max': max,
+        if (required != null) 'required': required,
       };
 }
 

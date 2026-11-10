@@ -89,10 +89,9 @@ class ApprovalRequest {
       timeout: json['timeoutSeconds'] != null
           ? Duration(seconds: json['timeoutSeconds'] as int)
           : null,
-      policy: ApprovalPolicy.fromString(
-          json['policy'] as String? ?? 'anyOne'),
-      priority: ApprovalPriority.fromString(
-          json['priority'] as String? ?? 'normal'),
+      policy: ApprovalPolicy.fromString(json['policy'] as String? ?? 'anyOne'),
+      priority:
+          ApprovalPriority.fromString(json['priority'] as String? ?? 'normal'),
       entityId: json['entityId'] as String?,
       metadata: json['metadata'] as Map<String, dynamic>? ?? {},
     );
@@ -401,7 +400,8 @@ class ApprovalRecord {
   factory ApprovalRecord.fromJson(Map<String, dynamic> json) {
     return ApprovalRecord(
       approvalId: json['approvalId'] as String,
-      request: ApprovalRequest.fromJson(json['request'] as Map<String, dynamic>),
+      request:
+          ApprovalRequest.fromJson(json['request'] as Map<String, dynamic>),
       result: ApprovalResult.fromJson(json['result'] as Map<String, dynamic>),
       createdAt: DateTime.parse(json['createdAt'] as String),
       resolvedAt: json['resolvedAt'] != null

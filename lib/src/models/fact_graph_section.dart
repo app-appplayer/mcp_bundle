@@ -448,7 +448,8 @@ class EmbeddedRelation {
     return EmbeddedRelation(
       id: json['id'] as String? ?? '',
       type: json['type'] as String? ?? '',
-      fromEntityId: json['fromEntityId'] as String? ?? json['from'] as String? ?? '',
+      fromEntityId:
+          json['fromEntityId'] as String? ?? json['from'] as String? ?? '',
       toEntityId: json['toEntityId'] as String? ?? json['to'] as String? ?? '',
       properties: json['properties'] as Map<String, dynamic>? ?? {},
       confidence: (json['confidence'] as num?)?.toDouble() ?? 1.0,

@@ -26,15 +26,18 @@ class FactGraphSchema {
   factory FactGraphSchema.fromJson(Map<String, dynamic> json) {
     return FactGraphSchema(
       entityTypes: (json['entityTypes'] as List<dynamic>?)
-              ?.map((e) => EntityTypeDefinition.fromJson(e as Map<String, dynamic>))
+              ?.map((e) =>
+                  EntityTypeDefinition.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       relationTypes: (json['relationTypes'] as List<dynamic>?)
-              ?.map((e) => RelationTypeDefinition.fromJson(e as Map<String, dynamic>))
+              ?.map((e) =>
+                  RelationTypeDefinition.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       factTypes: (json['factTypes'] as List<dynamic>?)
-              ?.map((e) => FactTypeDefinition.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => FactTypeDefinition.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
     );
@@ -123,7 +126,8 @@ class EntityTypeDefinition {
       name: json['name'] as String? ?? '',
       description: json['description'] as String?,
       properties: (json['properties'] as List<dynamic>?)
-              ?.map((e) => PropertyDefinition.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => PropertyDefinition.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       requiredProperties: (json['requiredProperties'] as List<dynamic>?)
@@ -225,13 +229,17 @@ class RelationTypeDefinition {
     return RelationTypeDefinition(
       name: json['name'] as String? ?? '',
       description: json['description'] as String?,
-      fromEntityType: json['fromEntityType'] as String? ?? json['from'] as String? ?? '',
-      toEntityType: json['toEntityType'] as String? ?? json['to'] as String? ?? '',
+      fromEntityType:
+          json['fromEntityType'] as String? ?? json['from'] as String? ?? '',
+      toEntityType:
+          json['toEntityType'] as String? ?? json['to'] as String? ?? '',
       properties: (json['properties'] as List<dynamic>?)
-              ?.map((e) => PropertyDefinition.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => PropertyDefinition.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      fromCardinality: Cardinality.fromString(json['fromCardinality'] as String?),
+      fromCardinality:
+          Cardinality.fromString(json['fromCardinality'] as String?),
       toCardinality: Cardinality.fromString(json['toCardinality'] as String?),
       bidirectional: json['bidirectional'] as bool? ?? false,
       inverseName: json['inverseName'] as String?,
@@ -425,7 +433,8 @@ class FactTypeDefinition {
 
   /// Validate a value against this fact type definition.
   bool validateValue(dynamic value) {
-    if (value == null) return true; // Null is always valid (optionality is handled elsewhere)
+    if (value == null)
+      return true; // Null is always valid (optionality is handled elsewhere)
 
     switch (valueType) {
       case 'string':

@@ -235,8 +235,7 @@ class ToolEntry {
           ? null
           : ToolAnnotations.fromJson(
               (json['annotations'] as Map).cast<String, dynamic>()),
-      metadata:
-          (json['metadata'] as Map?)?.cast<String, dynamic>() ?? const {},
+      metadata: (json['metadata'] as Map?)?.cast<String, dynamic>() ?? const {},
     );
   }
 

@@ -284,20 +284,23 @@ class McpBundleLoader {
   }
 
   /// Load from JSON string with encoding detection.
-  static McpBundle fromJsonString(String jsonString, {McpLoaderOptions? options}) {
+  static McpBundle fromJsonString(String jsonString,
+      {McpLoaderOptions? options}) {
     try {
       final json = jsonDecode(jsonString) as Map<String, dynamic>;
       return fromJson(json, options: options);
     } on FormatException catch (e) {
       throw BundleParseException(
         'Invalid JSON: ${e.message}',
-        line: e.offset != null ? _getLineFromOffset(jsonString, e.offset!) : null,
+        line:
+            e.offset != null ? _getLineFromOffset(jsonString, e.offset!) : null,
       );
     }
   }
 
   /// Load from file path with async I/O.
-  static Future<McpBundle> loadFile(String path, {McpLoaderOptions? options}) async {
+  static Future<McpBundle> loadFile(String path,
+      {McpLoaderOptions? options}) async {
     final file = File(path);
 
     if (!await file.exists()) {
@@ -309,7 +312,8 @@ class McpBundleLoader {
   }
 
   /// Load from directory (.mbd/) with asset resolution.
-  static Future<McpBundle> loadDirectory(String dirPath, {McpLoaderOptions? options}) async {
+  static Future<McpBundle> loadDirectory(String dirPath,
+      {McpLoaderOptions? options}) async {
     final dir = Directory(dirPath);
     final bundleFile = File('${dir.path}/manifest.json');
 
@@ -379,7 +383,8 @@ class McpBundleLoader {
       if (opts.requireSchemaVersion) {
         errors.add(BundleMissingFieldException('schemaVersion'));
       } else {
-        warnings.add('schemaVersion not specified, using default: $defaultSchemaVersion');
+        warnings.add(
+            'schemaVersion not specified, using default: $defaultSchemaVersion');
       }
       return null;
     }
@@ -397,12 +402,12 @@ class McpBundleLoader {
     // Check compatibility
     if (!supportedSchemaVersions.contains(version)) {
       final majorVersion = version.split('.').first;
-      final supportedMajor = supportedSchemaVersions
-          .map((v) => v.split('.').first)
-          .toSet();
+      final supportedMajor =
+          supportedSchemaVersions.map((v) => v.split('.').first).toSet();
 
       if (!supportedMajor.contains(majorVersion)) {
-        errors.add(BundleSchemaVersionException(version, supportedSchemaVersions));
+        errors.add(
+            BundleSchemaVersionException(version, supportedSchemaVersions));
       } else {
         warnings.add('Schema version $version not explicitly supported, '
             'attempting to load with compatible version');
@@ -439,7 +444,8 @@ class McpBundleLoader {
     }
 
     if (manifestJson is! Map<String, dynamic>) {
-      errors.add(BundleInvalidValueException('manifest', manifestJson, 'object'));
+      errors
+          .add(BundleInvalidValueException('manifest', manifestJson, 'object'));
       if (!opts.allowPartialLoad) {
         throw BundleValidationException(
           'Manifest must be an object',
@@ -815,7 +821,8 @@ class McpBundleLoader {
             if (ks.sourceId.startsWith('asset:')) {
               final assetRef = ks.sourceId.substring(6);
               if (!assetIds.contains(assetRef)) {
-                warnings.add('Skill ${module.id} references unknown asset: $assetRef');
+                warnings.add(
+                    'Skill ${module.id} references unknown asset: $assetRef');
               }
             }
           }
@@ -917,7 +924,8 @@ class LazyMcpBundle {
   LazyMcpBundle._(this._basePath, this.manifest);
 
   /// Load only manifest first.
-  static Future<LazyMcpBundle> load(String path, {McpLoaderOptions? options}) async {
+  static Future<LazyMcpBundle> load(String path,
+      {McpLoaderOptions? options}) async {
     final file = File(path);
     if (!await file.exists()) {
       throw BundleLoadException('File not found: $path');

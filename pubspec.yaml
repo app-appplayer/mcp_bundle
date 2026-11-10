@@ -1,6 +1,6 @@
 name: mcp_bundle
 description: Bundle schema, loader, validator, expression language, and port contracts providing the foundation for the MCP ecosystem.
-version: 0.4.13
+version: 0.4.14
 homepage: https://app-appplayer.github.io/makemind
 repository: https://github.com/app-appplayer/mcp_bundle
 issue_tracker: https://github.com/app-appplayer/mcp_bundle/issues
@@ -16,7 +16,7 @@ environment:
   sdk: ^3.0.0
 
 dependencies:
-  archive: ^3.6.0
+  archive: ">=3.6.0 <5.0.0"
   collection: ^1.18.0
   crypto: ^3.0.0
   http: ^1.2.0

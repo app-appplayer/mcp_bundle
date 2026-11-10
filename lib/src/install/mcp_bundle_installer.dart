@@ -10,8 +10,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:http/http.dart' as http;
 
-import '../../mcp_bundle.dart'
-    show McpBundle, BundleManifest, BundleType;
+import '../../mcp_bundle.dart' show McpBundle, BundleManifest, BundleType;
 import '../io/bundle_file_store.dart';
 import '../io/exceptions.dart';
 import '../models/reserved_bundle_ids.dart';
@@ -178,8 +177,8 @@ class McpBundleInstaller {
         );
       }
 
-      final contentLengthHeader =
-          response.headers['content-length'] ?? response.headers['Content-Length'];
+      final contentLengthHeader = response.headers['content-length'] ??
+          response.headers['Content-Length'];
       final declaredLength = int.tryParse(contentLengthHeader ?? '');
       if (declaredLength != null &&
           declaredLength > policy.limits.maxCompressedBytes) {
@@ -223,7 +222,8 @@ class McpBundleInstaller {
   /// Best-effort per bundle: an entry that cannot be read is skipped
   /// rather than failing the whole listing, because one corrupt install
   /// must not hide every healthy one.
-  static Future<List<InstalledBundle>> listFrom(BundleInstallStore store) async {
+  static Future<List<InstalledBundle>> listFrom(
+      BundleInstallStore store) async {
     final out = <InstalledBundle>[];
     for (final id in await store.listInstalled()) {
       try {
@@ -508,8 +508,8 @@ class McpBundleInstaller {
           ),
         );
         final algo = _mapAlgorithm(fh.algorithm);
-        final digest =
-            hash.IntegrityChecker(algorithm: algo).hashBytes(entry.content as List<int>);
+        final digest = hash.IntegrityChecker(algorithm: algo)
+            .hashBytes(entry.content as List<int>);
         if (!fh.verify(digest.hex)) {
           throw BundleIntegrityException(
             'file hash mismatch: ${fh.path}',
@@ -631,7 +631,8 @@ class McpBundleInstaller {
 
   static List<int> _allFilesBytesFromArchive(Archive archive) {
     final entries = archive.files
-        .where((f) => f.isFile && _normaliseEntryPath(f.name) != _bundleJsonEntry)
+        .where(
+            (f) => f.isFile && _normaliseEntryPath(f.name) != _bundleJsonEntry)
         .toList();
     entries.sort((a, b) =>
         _normaliseEntryPath(a.name).compareTo(_normaliseEntryPath(b.name)));
@@ -702,9 +703,8 @@ class McpBundleInstaller {
     try {
       final json = jsonDecode(utf8.decode(raw)) as Map<String, dynamic>;
       return _Sidecar(
-        installedAt:
-            DateTime.tryParse(json['installedAt'] as String? ?? '') ??
-                DateTime.now().toUtc(),
+        installedAt: DateTime.tryParse(json['installedAt'] as String? ?? '') ??
+            DateTime.now().toUtc(),
         signer: json['signer'] as String?,
       );
     } catch (_) {

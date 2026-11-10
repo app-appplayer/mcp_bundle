@@ -106,10 +106,9 @@ class Policy {
           [],
       priority: json['priority'] as int? ?? 50,
       enabled: json['enabled'] as bool? ?? true,
-      tags: (json['tags'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
+      tags:
+          (json['tags'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
+              [],
     );
   }
 
@@ -309,7 +308,8 @@ class ThresholdCondition extends PolicyCondition {
   factory ThresholdCondition.fromJson(Map<String, dynamic> json) {
     return ThresholdCondition(
       metric: json['metric'] as String? ?? '',
-      operator: ThresholdOperator.fromString(json['operator'] as String? ?? '>='),
+      operator:
+          ThresholdOperator.fromString(json['operator'] as String? ?? '>='),
       value: json['value'] ?? 0.0,
     );
   }
@@ -391,7 +391,8 @@ class CompositeCondition extends PolicyCondition {
   /// Create from JSON.
   factory CompositeCondition.fromJson(Map<String, dynamic> json) {
     return CompositeCondition(
-      operator: CompositeOperator.fromString(json['operator'] as String? ?? 'and'),
+      operator:
+          CompositeOperator.fromString(json['operator'] as String? ?? 'and'),
       conditions: (json['conditions'] as List<dynamic>?)
               ?.map((e) => PolicyCondition.fromJson(e as Map<String, dynamic>))
               .toList() ??

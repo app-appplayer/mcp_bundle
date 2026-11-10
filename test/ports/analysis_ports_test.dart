@@ -2561,6 +2561,30 @@ void main() {
     });
 
     group('AnalysisParameterSchema', () {
+      test('required: explicit, or inferred from the default', () {
+        expect(AnalysisParameterSchema(name: 'a', type: 'double').isRequired,
+            isTrue);
+        expect(
+            AnalysisParameterSchema(name: 'a', type: 'double', defaultValue: 1)
+                .isRequired,
+            isFalse);
+        final optional =
+            AnalysisParameterSchema(name: 'a', type: 'double', required: false);
+        expect(optional.isRequired, isFalse);
+        expect(
+            AnalysisParameterSchema(
+                    name: 'a', type: 'double', defaultValue: 1, required: true)
+                .isRequired,
+            isTrue);
+        expect(optional.toJson()['required'], isFalse);
+        expect(AnalysisParameterSchema.fromJson(optional.toJson()).required,
+            isFalse);
+        final plain = AnalysisParameterSchema(name: 'a', type: 'double');
+        expect(plain.toJson().containsKey('required'), isFalse);
+        expect(
+            AnalysisParameterSchema.fromJson(plain.toJson()).required, isNull);
+      });
+
       test('creates with required fields', () {
         final schema = AnalysisParameterSchema(
           name: 'threshold',

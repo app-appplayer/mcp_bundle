@@ -128,9 +128,8 @@ class ContextBundleRequest {
     return ContextBundleRequest(
       query: json['query'] as String,
       workspaceId: json['workspaceId'] as String,
-      asOf: json['asOf'] != null
-          ? DateTime.parse(json['asOf'] as String)
-          : null,
+      asOf:
+          json['asOf'] != null ? DateTime.parse(json['asOf'] as String) : null,
       period: json['period'] != null
           ? Period.fromJson(json['period'] as Map<String, dynamic>)
           : null,
@@ -544,9 +543,8 @@ class SkillFactQuery {
       period: json['period'] != null
           ? Period.fromJson(json['period'] as Map<String, dynamic>)
           : null,
-      asOf: json['asOf'] != null
-          ? DateTime.parse(json['asOf'] as String)
-          : null,
+      asOf:
+          json['asOf'] != null ? DateTime.parse(json['asOf'] as String) : null,
       entityId: json['entityId'] as String?,
       limit: json['limit'] as int?,
       filters: json['filters'] as Map<String, dynamic>?,

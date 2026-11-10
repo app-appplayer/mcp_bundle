@@ -49,7 +49,8 @@ class EmptyTrustStore implements TrustStore {
 
 /// Simple in-memory store useful for tests and small hosts.
 class InMemoryTrustStore implements TrustStore {
-  InMemoryTrustStore({Iterable<TrustedPublicKey> keys = const [], Set<String>? revoked})
+  InMemoryTrustStore(
+      {Iterable<TrustedPublicKey> keys = const [], Set<String>? revoked})
       : _keys = {for (final k in keys) k.keyId: k},
         _revoked = revoked ?? <String>{};
 

@@ -55,7 +55,8 @@ export 'src/types/source_info.dart';
 
 // Schema (legacy, for backward compatibility)
 export 'src/schema/bundle_schema.dart' hide BundleManifest, BundleDependency;
-export 'src/schema/manifest_schema.dart' hide StepType, TriggerType, SkillTrigger;
+export 'src/schema/manifest_schema.dart'
+    hide StepType, TriggerType, SkillTrigger;
 
 // Expression Language
 export 'src/expression/token.dart';

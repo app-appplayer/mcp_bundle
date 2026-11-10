@@ -102,8 +102,8 @@ class AdapterManifest {
       displayName: json['displayName'] as String,
       description: json['description'] as String?,
       transports: (json['transports'] as List<dynamic>?)
-              ?.map(
-                  (e) => TransportDescriptor.fromJson(e as Map<String, dynamic>))
+              ?.map((e) =>
+                  TransportDescriptor.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       matchers: (json['matchers'] as List<dynamic>?)

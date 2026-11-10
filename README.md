@@ -49,33 +49,35 @@ class MyLlmAdapter extends LlmPort {
 ```dart
 import 'package:mcp_bundle/mcp_bundle.dart';
 
-final bundle = McpBundle(
-  id: 'my_bundle',
-  name: 'My AI Bundle',
-  version: '1.0.0',
-  skills: [
-    BundleSkill(
-      id: 'summarizer',
-      name: 'Text Summarizer',
-      executor: 'llm',
-      prompt: 'Summarize: {{input.text}}',
-    ),
-  ],
-  profiles: [
-    BundleProfile(
-      id: 'assistant',
-      name: 'Helpful Assistant',
-      systemPrompt: 'You are a helpful assistant for {{user.name}}.',
-    ),
-  ],
-);
+void main() {
+  final bundle = McpBundle.fromJson({
+    'manifest': {'id': 'com.example.shop', 'name': 'Shop', 'version': '1.0.0'},
+    'organization': {
+      'workspaces': [
+        {'id': 'sales', 'kind': 'org', 'title': 'Sales', 'memberIds': ['kim']},
+      ],
+      'members': [
+        {
+          'kind': 'person',
+          'id': 'kim',
+          'displayName': 'Kim',
+          'accounts': [
+            {'source': 'hub', 'uid': 'u_8f3a'},
+          ],
+        },
+      ],
+    },
+  });
 
-final validator = BundleValidator();
-final result = await validator.validate(bundle);
-if (!result.isValid) {
-  print(result.errors);
+  final result = McpBundleValidator.validate(bundle);
+  for (final e in result.errors) {
+    print('${e.code} at ${e.location}: ${e.message}');
+  }
+  final json = bundle.toJson(); // the same shape that came in
 }
 ```
+
+`example/example.dart` is this program; `example/validate_mbd.dart` validates a bundle directory given on the command line.
 
 ## Bundle Storage
 

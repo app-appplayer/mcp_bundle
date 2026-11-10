@@ -146,9 +146,8 @@ class McpBundleWriter {
     }
     final manifestFile =
         File('$absRoot${Platform.pathSeparator}$manifestEntry');
-    final encoder = indent > 0
-        ? JsonEncoder.withIndent(' ' * indent)
-        : const JsonEncoder();
+    final encoder =
+        indent > 0 ? JsonEncoder.withIndent(' ' * indent) : const JsonEncoder();
     try {
       await manifestFile.writeAsString(
         encoder.convert(bundle.toJson()),

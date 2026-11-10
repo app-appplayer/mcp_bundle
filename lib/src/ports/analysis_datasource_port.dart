@@ -41,8 +41,7 @@ class AnalysisDataSet {
     return AnalysisDataSet(
       columns: (json['columns'] as List<dynamic>?)
               ?.map(
-                (e) =>
-                    AnalysisColumnInfo.fromJson(e as Map<String, dynamic>),
+                (e) => AnalysisColumnInfo.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
           [],

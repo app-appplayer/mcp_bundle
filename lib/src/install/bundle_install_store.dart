@@ -140,7 +140,8 @@ class FileBundleInstallStore implements BundleInstallStore {
     if (!await target.exists()) return;
     // Move out of the way first, then delete: a partially deleted tree
     // still under its own id would keep answering `openInstalled`.
-    final staging = Directory(_join(root.path, stagingDir, '${_uuid()}-deleted'));
+    final staging =
+        Directory(_join(root.path, stagingDir, '${_uuid()}-deleted'));
     await Directory(_join(root.path, stagingDir)).create(recursive: true);
     await target.rename(staging.path);
     await staging.delete(recursive: true);

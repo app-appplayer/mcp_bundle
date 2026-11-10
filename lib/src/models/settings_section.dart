@@ -35,7 +35,12 @@ class SettingsField {
 
   factory SettingsField.fromJson(Map<String, dynamic> json) {
     final known = const {
-      'key', 'label', 'type', 'description', 'options', 'value',
+      'key',
+      'label',
+      'type',
+      'description',
+      'options',
+      'value',
     };
     final extra = <String, dynamic>{
       for (final e in json.entries)

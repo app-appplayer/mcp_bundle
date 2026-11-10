@@ -131,13 +131,15 @@ class BundleValidator {
 
     if (manifest.homepage != null && manifest.homepage!.isNotEmpty) {
       if (!_isValidUrl(manifest.homepage!)) {
-        context.addInvalidValueError('homepage', manifest.homepage, expected: 'valid URL');
+        context.addInvalidValueError('homepage', manifest.homepage,
+            expected: 'valid URL');
       }
     }
 
     if (manifest.repository != null && manifest.repository!.isNotEmpty) {
       if (!_isValidUrl(manifest.repository!)) {
-        context.addInvalidValueError('repository', manifest.repository, expected: 'valid URL');
+        context.addInvalidValueError('repository', manifest.repository,
+            expected: 'valid URL');
       }
     }
   }
@@ -364,7 +366,8 @@ class BundleValidator {
 
   bool _isValidVersionConstraint(String value) {
     // Supports: exact version, ^version, ~version, >=version, etc.
-    return RegExp(r'^[\^~>=<]*\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?$').hasMatch(value) ||
+    return RegExp(r'^[\^~>=<]*\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?$')
+            .hasMatch(value) ||
         RegExp(r'^\d+\.\d+\.x$').hasMatch(value) ||
         value == '*';
   }
@@ -383,7 +386,14 @@ class BundleValidator {
 
   bool _isValidType(String value) {
     const validTypes = {
-      'string', 'number', 'integer', 'boolean', 'array', 'object', 'any', 'null',
+      'string',
+      'number',
+      'integer',
+      'boolean',
+      'array',
+      'object',
+      'any',
+      'null',
     };
     return validTypes.contains(value.toLowerCase());
   }
@@ -391,8 +401,19 @@ class BundleValidator {
   bool _isValidLicense(String value) {
     // Common SPDX identifiers
     const commonLicenses = {
-      'MIT', 'Apache-2.0', 'GPL-3.0', 'GPL-2.0', 'BSD-3-Clause', 'BSD-2-Clause',
-      'ISC', 'MPL-2.0', 'LGPL-3.0', 'LGPL-2.1', 'AGPL-3.0', 'Unlicense', 'CC0-1.0',
+      'MIT',
+      'Apache-2.0',
+      'GPL-3.0',
+      'GPL-2.0',
+      'BSD-3-Clause',
+      'BSD-2-Clause',
+      'ISC',
+      'MPL-2.0',
+      'LGPL-3.0',
+      'LGPL-2.1',
+      'AGPL-3.0',
+      'Unlicense',
+      'CC0-1.0',
     };
     return commonLicenses.contains(value);
   }

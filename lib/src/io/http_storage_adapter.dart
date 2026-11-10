@@ -277,16 +277,19 @@ class HttpStorageAdapter implements BundleStoragePort {
 
       // Expect a JSON array of URIs or objects with 'uri' field
       if (json is List) {
-        return json.map((item) {
-          if (item is String) {
-            return Uri.parse(item);
-          } else if (item is Map && item['uri'] != null) {
-            return Uri.parse(item['uri'] as String);
-          } else if (item is Map && item['path'] != null) {
-            return Uri.parse(item['path'] as String);
-          }
-          return null;
-        }).whereType<Uri>().toList();
+        return json
+            .map((item) {
+              if (item is String) {
+                return Uri.parse(item);
+              } else if (item is Map && item['uri'] != null) {
+                return Uri.parse(item['uri'] as String);
+              } else if (item is Map && item['path'] != null) {
+                return Uri.parse(item['path'] as String);
+              }
+              return null;
+            })
+            .whereType<Uri>()
+            .toList();
       }
 
       return [];

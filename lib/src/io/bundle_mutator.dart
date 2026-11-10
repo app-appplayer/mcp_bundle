@@ -214,8 +214,7 @@ class McpBundleMutator {
 class _MutexRegistry {
   static final Map<String, _Mutex> _mutexes = {};
 
-  static _Mutex get(String key) =>
-      _mutexes.putIfAbsent(key, () => _Mutex());
+  static _Mutex get(String key) => _mutexes.putIfAbsent(key, () => _Mutex());
 }
 
 /// FIFO mutex built from chained `Future`s. Each `protect` call

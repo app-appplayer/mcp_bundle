@@ -133,7 +133,8 @@ class BundleLoader {
   /// Check if version string is valid semver.
   bool _isValidVersion(String version) {
     // Basic semver pattern
-    final pattern = RegExp(r'^\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?(\+[a-zA-Z0-9.-]+)?$');
+    final pattern =
+        RegExp(r'^\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?(\+[a-zA-Z0-9.-]+)?$');
     return pattern.hasMatch(version);
   }
 

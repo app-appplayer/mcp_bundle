@@ -201,7 +201,8 @@ class ErrorRecoveryHandler {
 
       case RecoveryStrategy.useDefault:
         if (defaultValue != null) {
-          warnings.add('Missing field $fieldPath - using default: $defaultValue');
+          warnings
+              .add('Missing field $fieldPath - using default: $defaultValue');
           return defaultValue;
         }
         errors.add(error);
@@ -236,7 +237,8 @@ class ErrorRecoveryHandler {
         return null;
 
       case RecoveryStrategy.useDefault:
-        warnings.add('Invalid value at $fieldPath - using default: $defaultValue');
+        warnings
+            .add('Invalid value at $fieldPath - using default: $defaultValue');
         return defaultValue;
 
       case RecoveryStrategy.repair:

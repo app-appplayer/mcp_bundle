@@ -65,7 +65,8 @@ class ContentHash {
   }
 
   /// Get hex string representation.
-  String get hex => bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  String get hex =>
+      bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
   /// Get full string representation (algorithm:hex).
   @override

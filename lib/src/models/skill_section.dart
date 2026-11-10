@@ -90,6 +90,11 @@ class SkillModule {
   /// Rubric for evaluation.
   final SkillRubric? rubric;
 
+  /// The scales of the skill's domain, as JSON (`scaleId`, `dimension`,
+  /// `unit`, `bands[{label, min, max, level?, words?}]`): which words name
+  /// which value ranges. The fact engine reads them as its `Scale`.
+  final List<Map<String, dynamic>> scales;
+
   const SkillModule({
     required this.id,
     required this.name,
@@ -104,6 +109,7 @@ class SkillModule {
     this.mcpTools = const [],
     this.knowledgeSources = const [],
     this.rubric,
+    this.scales = const [],
   });
 
   factory SkillModule.fromJson(Map<String, dynamic> json) {
@@ -144,6 +150,10 @@ class SkillModule {
       rubric: json['rubric'] != null
           ? SkillRubric.fromJson(json['rubric'] as Map<String, dynamic>)
           : null,
+      scales: [
+        for (final s in json['scales'] as List<dynamic>? ?? const [])
+          if (s is Map) Map<String, dynamic>.from(s),
+      ],
     );
   }
 
@@ -166,6 +176,7 @@ class SkillModule {
       if (knowledgeSources.isNotEmpty)
         'knowledgeSources': knowledgeSources.map((k) => k.toJson()).toList(),
       if (rubric != null) 'rubric': rubric!.toJson(),
+      if (scales.isNotEmpty) 'scales': scales,
     };
   }
 }
@@ -375,12 +386,12 @@ class ProcedureStep {
   factory ProcedureStep.fromJson(Map<String, dynamic> json) {
     return ProcedureStep(
       id: json['id'] as String? ?? '',
-      action: StepAction.fromJson(json['action'] as Map<String, dynamic>? ?? {}),
+      action:
+          StepAction.fromJson(json['action'] as Map<String, dynamic>? ?? {}),
       condition: json['condition'] as String?,
-      next: (json['next'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
+      next:
+          (json['next'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              [],
       onError: json['onError'] as String?,
     );
   }

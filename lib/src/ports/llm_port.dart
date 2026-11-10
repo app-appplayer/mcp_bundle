@@ -131,7 +131,8 @@ class LlmMessage {
 
   /// Create an assistant message.
   factory LlmMessage.assistant(String content, {List<LlmToolCall>? toolCalls}) {
-    return LlmMessage(role: 'assistant', content: content, toolCalls: toolCalls);
+    return LlmMessage(
+        role: 'assistant', content: content, toolCalls: toolCalls);
   }
 
   /// Create a system message.
@@ -376,9 +377,8 @@ class LlmUsage {
     return LlmUsage(
       inputTokens:
           json['inputTokens'] as int? ?? json['promptTokens'] as int? ?? 0,
-      outputTokens: json['outputTokens'] as int? ??
-          json['completionTokens'] as int? ??
-          0,
+      outputTokens:
+          json['outputTokens'] as int? ?? json['completionTokens'] as int? ?? 0,
     );
   }
 

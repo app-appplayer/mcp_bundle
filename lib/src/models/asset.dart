@@ -207,7 +207,13 @@ enum AssetType {
   List<String> get commonMimeTypes {
     switch (this) {
       case AssetType.image:
-        return ['image/png', 'image/jpeg', 'image/gif', 'image/svg+xml', 'image/webp'];
+        return [
+          'image/png',
+          'image/jpeg',
+          'image/gif',
+          'image/svg+xml',
+          'image/webp'
+        ];
       case AssetType.icon:
         return ['image/png', 'image/svg+xml', 'image/x-icon'];
       case AssetType.font:
@@ -299,8 +305,8 @@ class AssetBundle {
               ?.map((e) => e as String)
               .toList() ??
           [],
-      loadStrategy: LoadStrategy.fromString(
-          json['loadStrategy'] as String? ?? 'lazy'),
+      loadStrategy:
+          LoadStrategy.fromString(json['loadStrategy'] as String? ?? 'lazy'),
     );
   }
 

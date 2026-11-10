@@ -242,8 +242,8 @@ class AppraisalMetadata {
               .toList() ??
           [],
       lowConfidenceMetrics: (json['lowConfidenceMetrics'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList(),
+          ?.map((e) => e as String)
+          .toList(),
       metricsRequiringEvidence:
           (json['metricsRequiringEvidence'] as List<dynamic>?)
                   ?.map((e) => e as String)
@@ -294,8 +294,7 @@ class ConfidenceThresholdConfig {
     return ConfidenceThresholdConfig(
       minConfidenceThreshold:
           (json['minConfidenceThreshold'] as num?)?.toDouble() ?? 0.3,
-      fallbackThreshold:
-          (json['fallbackThreshold'] as num?)?.toDouble() ?? 0.2,
+      fallbackThreshold: (json['fallbackThreshold'] as num?)?.toDouble() ?? 0.2,
       triggerEvidenceOnLowConfidence:
           json['triggerEvidenceOnLowConfidence'] as bool? ?? true,
       evidenceTriggerThreshold:

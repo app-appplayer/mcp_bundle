@@ -196,8 +196,7 @@ class FormDocument {
         if (bindings != null)
           'bindings': bindings!.map((b) => b.toJson()).toList(),
         if (validationIssues != null)
-          'validationIssues':
-              validationIssues!.map((v) => v.toJson()).toList(),
+          'validationIssues': validationIssues!.map((v) => v.toJson()).toList(),
       };
 }
 
@@ -251,8 +250,7 @@ class FormDocumentMetadata {
         'author': author,
         'createdAt': createdAt.toIso8601String(),
         if (modifiedAt != null) 'modifiedAt': modifiedAt!.toIso8601String(),
-        if (publishedAt != null)
-          'publishedAt': publishedAt!.toIso8601String(),
+        if (publishedAt != null) 'publishedAt': publishedAt!.toIso8601String(),
         if (dataSource != null) 'dataSource': dataSource,
         if (engineVersion != null) 'engineVersion': engineVersion,
       };

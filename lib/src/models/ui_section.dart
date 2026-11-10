@@ -120,9 +120,8 @@ class UiSection {
         final m = Map<String, dynamic>.from(v);
         // The map key is the canonical id — fall back to it when the
         // entry has no `id` field of its own.
-        m['id'] = (m['id'] is String && (m['id'] as String).isNotEmpty)
-            ? m['id']
-            : k;
+        m['id'] =
+            (m['id'] is String && (m['id'] as String).isNotEmpty) ? m['id'] : k;
         pagesMap[k] = PageDefinition.fromJson(m);
       });
     } else if (pagesRaw is List) {
@@ -148,7 +147,8 @@ class UiSection {
           ? ThemeConfig.fromJson(json['theme'] as Map<String, dynamic>)
           : null,
       navigation: json['navigation'] != null
-          ? NavigationConfig.fromJson(json['navigation'] as Map<String, dynamic>)
+          ? NavigationConfig.fromJson(
+              json['navigation'] as Map<String, dynamic>)
           : null,
       state: (json['state'] as Map<String, dynamic>?)?.map(
             (key, value) => MapEntry(
@@ -357,8 +357,8 @@ class WidgetDefinition {
               ?.map((e) => ParameterDef.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      template: WidgetNode.fromJson(
-          json['template'] as Map<String, dynamic>? ?? {}),
+      template:
+          WidgetNode.fromJson(json['template'] as Map<String, dynamic>? ?? {}),
     );
   }
 
@@ -562,32 +562,27 @@ class ThemeConfig {
   }
 
   /// Convenience getter for the [color] sub-domain (M3 28-role).
-  Map<String, dynamic>? get color =>
-      raw['color'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get color => raw['color'] as Map<String, dynamic>?;
 
   /// Convenience getter for the [typography] sub-domain (M3 15-role).
   Map<String, dynamic>? get typography =>
       raw['typography'] as Map<String, dynamic>?;
 
   /// Convenience getter for the [spacing] sub-domain.
-  Map<String, dynamic>? get spacing =>
-      raw['spacing'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get spacing => raw['spacing'] as Map<String, dynamic>?;
 
   /// Convenience getter for the [shape] sub-domain (M3 7-family).
-  Map<String, dynamic>? get shape =>
-      raw['shape'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get shape => raw['shape'] as Map<String, dynamic>?;
 
   /// Convenience getter for the [elevation] sub-domain (M3 6-level).
   Map<String, dynamic>? get elevation =>
       raw['elevation'] as Map<String, dynamic>?;
 
   /// Mode-specific override for `dark`.
-  Map<String, dynamic>? get dark =>
-      raw['dark'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get dark => raw['dark'] as Map<String, dynamic>?;
 
   /// Mode-specific override for `light`.
-  Map<String, dynamic>? get light =>
-      raw['light'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get light => raw['light'] as Map<String, dynamic>?;
 }
 
 /// Navigation configuration.
@@ -672,7 +667,10 @@ class RouteDefinition {
   factory RouteDefinition.fromJson(Map<String, dynamic> json) {
     return RouteDefinition(
       path: json['path'] as String? ?? '',
-      pageId: json['pageId'] as String? ?? json['screenId'] as String? ?? json['screen'] as String? ?? '',
+      pageId: json['pageId'] as String? ??
+          json['screenId'] as String? ??
+          json['screen'] as String? ??
+          '',
       parameters: (json['parameters'] as List<dynamic>?)
               ?.map((e) => ParameterDef.fromJson(e as Map<String, dynamic>))
               .toList() ??

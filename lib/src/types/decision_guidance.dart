@@ -137,17 +137,19 @@ extension DecisionActionExtension on DecisionAction {
   }
 
   /// Whether this action allows proceeding.
-  bool get allowsProceeding => this == DecisionAction.proceed ||
+  bool get allowsProceeding =>
+      this == DecisionAction.proceed ||
       this == DecisionAction.proceedWithCaution;
 
   /// Whether this action blocks proceeding.
-  bool get blocksProceeding => this == DecisionAction.hold ||
+  bool get blocksProceeding =>
+      this == DecisionAction.hold ||
       this == DecisionAction.reject ||
       this == DecisionAction.defer;
 
   /// Whether this action requires human intervention.
-  bool get requiresHuman => this == DecisionAction.escalate ||
-      this == DecisionAction.question;
+  bool get requiresHuman =>
+      this == DecisionAction.escalate || this == DecisionAction.question;
 }
 
 // =============================================================================

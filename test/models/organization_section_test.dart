@@ -42,6 +42,9 @@ Map<String, dynamic> _organization() => {
           'tags': ['ops'],
           'email': 'kim@example.com',
           'roleLabels': ['lead'],
+          'accounts': [
+            {'source': 'hub', 'uid': 'u_8f3a'},
+          ],
         },
         {
           'kind': 'agent',
@@ -258,6 +261,72 @@ void main() {
       shares[1]['kinds'] = <String>[];
       expect(validate(org).errors.map((e) => e.location),
           contains('organization.workspaces[1].shares[1].kinds'));
+    });
+
+    test('accounts: a person carries them and they round-trip', () {
+      final org = OrganizationSection.fromJson(_organization());
+      final kim = org.findMember('kim')!;
+      expect(kim.accounts.single.source, 'hub');
+      expect(kim.accounts.single.uid, 'u_8f3a');
+      expect(org.findMember('helper')!.accounts, isEmpty);
+      expect(
+          OrgMember.fromJson(
+                  const {'kind': 'person', 'id': 'p', 'displayName': 'P'})
+              .toJson()
+              .containsKey('accounts'),
+          isFalse);
+    });
+
+    test(
+        'accounts: empty source or uid, an agent with accounts, and one '
+        'account on two members are errors', () {
+      final org = _organization();
+      final members = <Map<String, dynamic>>[
+        for (final m in org['members'] as List)
+          Map<String, dynamic>.from(m as Map),
+      ];
+      org['members'] = members;
+      members[0]['accounts'] = [
+        {'source': 'hub', 'uid': 'u_8f3a'},
+        {'source': '', 'uid': 'x'},
+        {'source': 'hub', 'uid': ''},
+      ];
+      members[1]['accounts'] = [
+        {'source': 'hub', 'uid': 'bot'},
+      ];
+      members.add({
+        'kind': 'person',
+        'id': 'lee',
+        'displayName': 'Lee',
+        'accounts': [
+          {'source': 'hub', 'uid': 'u_8f3a'},
+        ],
+      });
+      final r = validate(org);
+      final where = r.errors.map((e) => '${e.code}@${e.location}').toList();
+      expect(
+          where,
+          contains('${McpValidationCodes.missingRequired}'
+              '@organization.members[0].accounts[1].source'));
+      expect(
+          where,
+          contains('${McpValidationCodes.missingRequired}'
+              '@organization.members[0].accounts[2].uid'));
+      expect(
+          where,
+          contains('${McpValidationCodes.invalidValue}'
+              '@organization.members[1].accounts'));
+      expect(
+          where,
+          contains('${McpValidationCodes.duplicateId}'
+              '@organization.members[2].accounts[0]'));
+      // The same account repeated on one member is not a second owner.
+      members[2]['accounts'] = [
+        {'source': 'other', 'uid': 'a'},
+        {'source': 'other', 'uid': 'a'},
+      ];
+      expect(_codes(validate(org)),
+          isNot(contains(McpValidationCodes.duplicateId)));
     });
 
     test('behavior steps carry assignee and gate; old steps are unchanged', () {

@@ -232,10 +232,9 @@ class FlowStep {
       name: json['name'] as String?,
       config: json['config'] as Map<String, dynamic>? ?? {},
       condition: json['condition'] as String?,
-      next: (json['next'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
+      next:
+          (json['next'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              [],
       onError: json['onError'] as String?,
       timeoutMs: json['timeoutMs'] as int?,
       retry: json['retry'] != null

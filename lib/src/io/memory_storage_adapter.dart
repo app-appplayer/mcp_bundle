@@ -71,7 +71,8 @@ class MemoryStorageAdapter implements BundleStoragePort {
     final key = uri.toString();
     final isNew = !_bundles.containsKey(key);
     _bundles[key] = _deepCopy(data);
-    _emitChange(uri, isNew ? BundleChangeType.created : BundleChangeType.modified);
+    _emitChange(
+        uri, isNew ? BundleChangeType.created : BundleChangeType.modified);
   }
 
   @override
@@ -89,7 +90,8 @@ class MemoryStorageAdapter implements BundleStoragePort {
     final key = uri.toString();
     final isNew = !_assets.containsKey(key);
     _assets[key] = Uint8List.fromList(data);
-    _emitChange(uri, isNew ? BundleChangeType.created : BundleChangeType.modified);
+    _emitChange(
+        uri, isNew ? BundleChangeType.created : BundleChangeType.modified);
   }
 
   @override

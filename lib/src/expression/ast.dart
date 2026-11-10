@@ -254,5 +254,6 @@ class LambdaExpr extends Expr {
   T accept<T>(ExprVisitor<T> visitor) => visitor.visitLambda(this);
 
   @override
-  String toString() => 'Lambda(${parameters.map((p) => p.lexeme).join(', ')} => $body)';
+  String toString() =>
+      'Lambda(${parameters.map((p) => p.lexeme).join(', ')} => $body)';
 }

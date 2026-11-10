@@ -10,7 +10,8 @@ abstract class NotificationPort {
   Future<NotificationResult> notify(Notification notification);
 
   /// Send multiple notifications.
-  Future<List<NotificationResult>> notifyBatch(List<Notification> notifications);
+  Future<List<NotificationResult>> notifyBatch(
+      List<Notification> notifications);
 
   /// Get the status of a sent notification.
   Future<NotificationStatus> getStatus(String notificationId);

@@ -107,10 +107,9 @@ class TestSuite {
       teardown: (json['teardown'] as List<dynamic>?)
           ?.map((e) => TestStep.fromJson(e as Map<String, dynamic>))
           .toList(),
-      tags: (json['tags'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
+      tags:
+          (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              [],
       timeoutMs: json['timeoutMs'] as int?,
     );
   }

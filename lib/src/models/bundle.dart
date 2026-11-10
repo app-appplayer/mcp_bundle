@@ -275,13 +275,16 @@ class McpBundle {
           ? RequiresSection.fromJson(json['requires'] as Map<String, dynamic>)
           : null,
       factGraphSchema: json['factGraphSchema'] != null
-          ? FactGraphSchema.fromJson(json['factGraphSchema'] as Map<String, dynamic>)
+          ? FactGraphSchema.fromJson(
+              json['factGraphSchema'] as Map<String, dynamic>)
           : null,
       factGraphSection: json['factGraphSection'] != null
-          ? FactGraphSection.fromJson(json['factGraphSection'] as Map<String, dynamic>)
+          ? FactGraphSection.fromJson(
+              json['factGraphSection'] as Map<String, dynamic>)
           : null,
       compatibility: json['compatibility'] != null
-          ? CompatibilityConfig.fromJson(json['compatibility'] as Map<String, dynamic>)
+          ? CompatibilityConfig.fromJson(
+              json['compatibility'] as Map<String, dynamic>)
           : null,
       integrity: json['integrity'] != null
           ? IntegrityConfig.fromJson(json['integrity'] as Map<String, dynamic>)
@@ -309,13 +312,35 @@ class McpBundle {
   /// and the disk loader so the two cannot drift apart; keep it in sync
   /// with the typed slots above (plus the reserved `extensions` channel).
   static const Set<String> knownTopLevelKeys = {
-    'schemaVersion', 'manifest', 'ui', 'flow', 'skills', 'assets',
-    'knowledge', 'bindings', 'tests', 'policies', 'profiles',
-    'philosophy', 'agents', 'facts', 'workflows', 'pipelines',
-    'runbooks', 'behavior', 'organization', 'tools', 'requires',
+    'schemaVersion',
+    'manifest',
+    'ui',
+    'flow',
+    'skills',
+    'assets',
+    'knowledge',
+    'bindings',
+    'tests',
+    'policies',
+    'profiles',
+    'philosophy',
+    'agents',
+    'facts',
+    'workflows',
+    'pipelines',
+    'runbooks',
+    'behavior',
+    'organization',
+    'tools',
+    'requires',
     'factGraphSchema',
-    'factGraphSection', 'compatibility', 'integrity', 'chat',
-    'wiring', 'settings', 'extensions',
+    'factGraphSection',
+    'compatibility',
+    'integrity',
+    'chat',
+    'wiring',
+    'settings',
+    'extensions',
   };
 
   /// Merge author-declared `extensions` with any top-level key the
@@ -380,7 +405,8 @@ class McpBundle {
       if (tools != null) 'tools': tools!.toJson(),
       if (requires != null) 'requires': requires!.toJson(),
       if (factGraphSchema != null) 'factGraphSchema': factGraphSchema!.toJson(),
-      if (factGraphSection != null) 'factGraphSection': factGraphSection!.toJson(),
+      if (factGraphSection != null)
+        'factGraphSection': factGraphSection!.toJson(),
       if (compatibility != null) 'compatibility': compatibility!.toJson(),
       if (integrity != null) 'integrity': integrity!.toJson(),
       if (chat != null) 'chat': chat!.toJson(),
@@ -539,7 +565,8 @@ class McpBundle {
   bool get hasPolicies => policies != null && policies!.policies.isNotEmpty;
 
   /// Check if bundle has FactGraph schema.
-  bool get hasFactGraphSchema => factGraphSchema != null && factGraphSchema!.isNotEmpty;
+  bool get hasFactGraphSchema =>
+      factGraphSchema != null && factGraphSchema!.isNotEmpty;
 
   /// Check if bundle has integrity configuration.
   bool get hasIntegrity => integrity != null && integrity!.isValid;
@@ -610,8 +637,7 @@ class McpBundle {
   BundleResources get profileResources => resources(BundleFolder.profiles);
 
   /// Philosophy / ethos definitions under `<bundle>/philosophy/`.
-  BundleResources get philosophyResources =>
-      resources(BundleFolder.philosophy);
+  BundleResources get philosophyResources => resources(BundleFolder.philosophy);
 
   /// Agent definitions under `<bundle>/agents/`.
   BundleResources get agentResources => resources(BundleFolder.agents);

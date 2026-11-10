@@ -35,8 +35,7 @@ class AgentsSection {
   /// Convert to JSON.
   Map<String, dynamic> toJson() => {
         'schemaVersion': schemaVersion,
-        if (agents.isNotEmpty)
-          'agents': agents.map((a) => a.toJson()).toList(),
+        if (agents.isNotEmpty) 'agents': agents.map((a) => a.toJson()).toList(),
       };
 
   /// Whether this section is empty.

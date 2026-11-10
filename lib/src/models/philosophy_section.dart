@@ -112,13 +112,13 @@ class Philosophy {
       statement: json['statement'] as String? ?? '',
       rationale: json['rationale'] as String?,
       examples: (json['examples'] as List<dynamic>?)
-              ?.map((e) =>
-                  PhilosophyExample.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => PhilosophyExample.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       counterexamples: (json['counterexamples'] as List<dynamic>?)
-              ?.map((e) =>
-                  PhilosophyExample.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => PhilosophyExample.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       school: json['school'] as String?,
@@ -136,8 +136,7 @@ class Philosophy {
         if (examples.isNotEmpty)
           'examples': examples.map((e) => e.toJson()).toList(),
         if (counterexamples.isNotEmpty)
-          'counterexamples':
-              counterexamples.map((e) => e.toJson()).toList(),
+          'counterexamples': counterexamples.map((e) => e.toJson()).toList(),
         if (school != null) 'school': school,
         if (confidence != null) 'confidence': confidence,
         if (metadata.isNotEmpty) 'metadata': metadata,

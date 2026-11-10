@@ -26,8 +26,8 @@ class BehaviorSection {
     return BehaviorSection(
       schemaVersion: json['schemaVersion'] as String? ?? '1.0.0',
       definitions: (json['definitions'] as List<dynamic>?)
-              ?.map((e) =>
-                  BehaviorDefinition.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => BehaviorDefinition.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
     );

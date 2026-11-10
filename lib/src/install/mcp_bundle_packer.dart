@@ -34,7 +34,8 @@ class McpBundlePacker {
     bool computeIntegrity = true,
     BundleSigner? signer,
   }) async {
-    final bundleJsonFile = File('$mbdPath${Platform.pathSeparator}$_bundleJsonEntry');
+    final bundleJsonFile =
+        File('$mbdPath${Platform.pathSeparator}$_bundleJsonEntry');
     if (!await bundleJsonFile.exists()) {
       throw BundleNotFoundException(Uri.file(bundleJsonFile.path));
     }
@@ -58,7 +59,8 @@ class McpBundlePacker {
     final fileEntries = <({String path, Uint8List bytes})>[];
     final dir = Directory(mbdPath);
     if (await dir.exists()) {
-      await for (final entity in dir.list(recursive: true, followLinks: false)) {
+      await for (final entity
+          in dir.list(recursive: true, followLinks: false)) {
         if (entity is! File) continue;
         final rel = _relativeForward(mbdPath, entity.path);
         if (rel == _bundleJsonEntry) continue;
@@ -71,7 +73,9 @@ class McpBundlePacker {
       archive.addFile(_archiveFile(e.path, e.bytes));
     }
 
-    final encoded = ZipEncoder().encode(archive);
+    // archive 3.x returns a nullable list, 4.x a non-null one; the nullable
+    // type keeps one source for both.
+    final List<int>? encoded = ZipEncoder().encode(archive);
     if (encoded == null) {
       throw StateError('ZipEncoder returned null');
     }
@@ -79,9 +83,10 @@ class McpBundlePacker {
   }
 
   static ArchiveFile _archiveFile(String name, List<int> bytes) {
-    // Raw uncompressed bytes; archive package compresses on encode.
+    // Raw uncompressed bytes; the archive package deflates them on encode by
+    // default (archive 3.x `compress`, 4.x `compression`), so the default is
+    // left alone and one source serves both majors.
     final f = ArchiveFile(name, bytes.length, bytes);
-    f.compress = true;
     f.lastModTime = _fixedZipEpoch;
     f.mode = 420; // 0644
     f.ownerId = 0;
@@ -284,4 +289,3 @@ class McpBundlePacker {
     return sb.toString();
   }
 }
-

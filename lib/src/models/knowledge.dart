@@ -102,7 +102,8 @@ class KnowledgeSource {
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       description: json['description'] as String?,
-      type: KnowledgeSourceType.fromString(json['type'] as String? ?? 'documents'),
+      type: KnowledgeSourceType.fromString(
+          json['type'] as String? ?? 'documents'),
       documents: (json['documents'] as List<dynamic>?)
           ?.map((e) => KnowledgeDocument.fromJson(e as Map<String, dynamic>))
           .toList(),

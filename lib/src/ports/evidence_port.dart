@@ -24,6 +24,24 @@ abstract class EvidencePort {
   Future<String> classifyFragment(String fragment);
 }
 
+/// An [EvidencePort] that also reads the host's scales while extracting.
+///
+/// A host checks for it with `is`; a port without it extracts as before.
+abstract interface class ScaleAwareEvidencePort implements EvidencePort {
+  /// Extract fragments from content, each with the measured values its
+  /// words name on [scales] (JSON: `scaleId`, `dimension`, `unit`,
+  /// `bands[{label, min, max, level?, words?}]`) in
+  /// [EvidenceFragment.values]. The scale words are read first,
+  /// deterministically; a model may only choose one of a scale's band
+  /// labels for a fragment whose words name no band but speak of its
+  /// dimension.
+  Future<List<EvidenceFragment>> extractFragmentsOnScales(
+    String content,
+    String mimeType,
+    List<Map<String, dynamic>> scales,
+  );
+}
+
 /// Evidence fragment.
 class EvidenceFragment {
   /// Fragment text.
@@ -51,6 +69,10 @@ class EvidenceFragment {
   /// Names the unit is about. Hints only; not resolved to entities here.
   final List<String> entityHints;
 
+  /// The unit's measured values by dimension, read through the host's
+  /// scales: `{dimension: {value | min, max, unit, scaleId, label}}`.
+  final Map<String, Map<String, dynamic>> values;
+
   const EvidenceFragment({
     required this.text,
     required this.type,
@@ -60,6 +82,7 @@ class EvidenceFragment {
     this.verbatim = false,
     this.emphasis = false,
     this.entityHints = const [],
+    this.values = const {},
   });
 }
 

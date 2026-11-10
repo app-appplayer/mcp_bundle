@@ -21,7 +21,8 @@ class ProfilesSection {
     return ProfilesSection(
       schemaVersion: json['schemaVersion'] as String? ?? '1.0.0',
       profiles: (json['profiles'] as List<dynamic>?)
-              ?.map((e) => ProfileDefinition.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => ProfileDefinition.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
     );
@@ -85,6 +86,11 @@ class ProfileDefinition {
   /// Profile metadata.
   final Map<String, dynamic> metadata;
 
+  /// The resolution this profile's agent speaks each scale at, by
+  /// `scaleId`: the highest band level it uses. A scale not listed is
+  /// spoken at every level.
+  final Map<String, int> scales;
+
   const ProfileDefinition({
     required this.id,
     required this.name,
@@ -94,6 +100,7 @@ class ProfileDefinition {
     this.capabilities = const [],
     this.variables = const {},
     this.metadata = const {},
+    this.scales = const {},
   });
 
   /// Create from JSON.
@@ -104,8 +111,8 @@ class ProfileDefinition {
       description: json['description'] as String?,
       version: json['version'] as String? ?? '1.0.0',
       sections: (json['sections'] as List<dynamic>?)
-              ?.map(
-                  (e) => ProfileContentSection.fromJson(e as Map<String, dynamic>))
+              ?.map((e) =>
+                  ProfileContentSection.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       capabilities: (json['capabilities'] as List<dynamic>?)
@@ -114,6 +121,11 @@ class ProfileDefinition {
           [],
       variables: json['variables'] as Map<String, dynamic>? ?? {},
       metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      scales: {
+        for (final e
+            in (json['scales'] as Map<String, dynamic>? ?? const {}).entries)
+          if (e.value is num) e.key: (e.value as num).toInt(),
+      },
     );
   }
 
@@ -128,6 +140,7 @@ class ProfileDefinition {
         if (capabilities.isNotEmpty) 'capabilities': capabilities,
         if (variables.isNotEmpty) 'variables': variables,
         if (metadata.isNotEmpty) 'metadata': metadata,
+        if (scales.isNotEmpty) 'scales': scales,
       };
 
   /// Create a copy with modifications.
@@ -140,6 +153,7 @@ class ProfileDefinition {
     List<String>? capabilities,
     Map<String, dynamic>? variables,
     Map<String, dynamic>? metadata,
+    Map<String, int>? scales,
   }) {
     return ProfileDefinition(
       id: id ?? this.id,
@@ -150,6 +164,7 @@ class ProfileDefinition {
       capabilities: capabilities ?? this.capabilities,
       variables: variables ?? this.variables,
       metadata: metadata ?? this.metadata,
+      scales: scales ?? this.scales,
     );
   }
 }

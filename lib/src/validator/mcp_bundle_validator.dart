@@ -422,6 +422,63 @@ class McpBundleValidator {
     return errors;
   }
 
+  /// A skill's scales: a non-empty, unique `scaleId`, a `dimension`, and
+  /// bands with a label and `min` not above `max`.
+  static List<ValidationError> _validateScales(
+      List<Map<String, dynamic>> scales, String path) {
+    final errors = <ValidationError>[];
+    final ids = <String>{};
+    for (var i = 0; i < scales.length; i++) {
+      final s = scales[i];
+      final at = '$path[$i]';
+      final id = s['scaleId'];
+      if (id is! String || id.isEmpty) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.missingRequired,
+          message: 'Scale scaleId is required',
+          location: '$at.scaleId',
+        ));
+      } else if (!ids.add(id)) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.duplicateId,
+          message: 'Duplicate scale id: $id',
+          location: '$at.scaleId',
+        ));
+      }
+      final dimension = s['dimension'];
+      if (dimension is! String || dimension.isEmpty) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.missingRequired,
+          message: 'Scale dimension is required',
+          location: '$at.dimension',
+        ));
+      }
+      final bands = s['bands'];
+      for (var j = 0; j < (bands is List ? bands.length : 0); j++) {
+        final b = (bands as List)[j];
+        final bandAt = '$at.bands[$j]';
+        final label = b is Map ? b['label'] : null;
+        final min = b is Map ? b['min'] : null;
+        final max = b is Map ? b['max'] : null;
+        if (label is! String || label.isEmpty) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.missingRequired,
+            message: 'Scale band label is required',
+            location: '$bandAt.label',
+          ));
+        }
+        if (min is! num || max is! num || min > max) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.invalidValue,
+            message: 'Scale band needs numbers min <= max',
+            location: bandAt,
+          ));
+        }
+      }
+    }
+    return errors;
+  }
+
   static List<ValidationError> _validateSkillSection(SkillSection skills) {
     final errors = <ValidationError>[];
     final moduleIds = <String>{};
@@ -457,6 +514,8 @@ class McpBundleValidator {
         ));
       }
       moduleIds.add(module.id);
+
+      errors.addAll(_validateScales(module.scales, '$path.scales'));
 
       // Validate procedures
       final procedureIds = <String>{};
@@ -1097,6 +1156,17 @@ class McpBundleValidator {
       }
       profileIds.add(profile.id);
 
+      // A scale resolution is a band level: zero or more.
+      for (final e in profile.scales.entries) {
+        if (e.value < 0) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.invalidValue,
+            message: 'Scale level must be 0 or more: ${e.key} = ${e.value}',
+            location: '$path.scales.${e.key}',
+          ));
+        }
+      }
+
       // Required: name
       if (profile.name.isEmpty) {
         errors.add(ValidationError(
@@ -1377,8 +1447,7 @@ class McpBundleValidator {
   ) {
     final errors = <ValidationError>[];
 
-    void missing(String what, String location) =>
-        errors.add(ValidationError(
+    void missing(String what, String location) => errors.add(ValidationError(
           code: McpValidationCodes.missingRequired,
           message: '$what is required',
           location: location,
@@ -1408,8 +1477,7 @@ class McpBundleValidator {
 
     duplicates('workspace', org.workspaces.map((w) => w.id),
         'organization.workspaces');
-    duplicates(
-        'member', org.members.map((m) => m.id), 'organization.members');
+    duplicates('member', org.members.map((m) => m.id), 'organization.members');
     duplicates('task', org.tasks.map((t) => t.id), 'organization.tasks');
     duplicates(
         'trigger', org.triggers.map((t) => t.id), 'organization.triggers');
@@ -1470,6 +1538,7 @@ class McpBundleValidator {
       }
     }
 
+    final accountOwner = <String, String>{};
     for (var i = 0; i < org.members.length; i++) {
       final m = org.members[i];
       final path = 'organization.members[$i]';
@@ -1484,6 +1553,34 @@ class McpBundleValidator {
               '${OrgMemberKind.values.join(', ')}: "${m.kind}"',
           location: '$path.kind',
         ));
+      }
+      // Accounts are login proof for a person; an agent has none, and one
+      // account names at most one member of the section.
+      if (m.accounts.isNotEmpty && m.kind == OrgMemberKind.agent) {
+        errors.add(ValidationError(
+          code: McpValidationCodes.invalidValue,
+          message: 'Accounts belong to person members only',
+          location: '$path.accounts',
+        ));
+      }
+      for (var j = 0; j < m.accounts.length; j++) {
+        final a = m.accounts[j];
+        if (a.source.isEmpty)
+          missing('Account source', '$path.accounts[$j].source');
+        if (a.uid.isEmpty) missing('Account uid', '$path.accounts[$j].uid');
+        if (a.source.isEmpty || a.uid.isEmpty) continue;
+        final key = '${a.source}\u0000${a.uid}';
+        final owner = accountOwner[key];
+        if (owner != null && owner != m.id) {
+          errors.add(ValidationError(
+            code: McpValidationCodes.duplicateId,
+            message: 'Account ${a.source}:${a.uid} already belongs to '
+                'member $owner',
+            location: '$path.accounts[$j]',
+          ));
+        } else {
+          accountOwner[key] = m.id;
+        }
       }
     }
 

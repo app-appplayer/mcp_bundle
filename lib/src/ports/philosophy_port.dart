@@ -190,16 +190,14 @@ class Ethos {
       valuePriorities.isEmpty ? null : valuePriorities.first;
 
   /// Get all hard prohibitions.
-  List<Prohibition> get hardProhibitions =>
-      prohibitions
-          .where((p) => p.severity == ProhibitionSeverity.hard)
-          .toList();
+  List<Prohibition> get hardProhibitions => prohibitions
+      .where((p) => p.severity == ProhibitionSeverity.hard)
+      .toList();
 
   /// Get all soft prohibitions.
-  List<Prohibition> get softProhibitions =>
-      prohibitions
-          .where((p) => p.severity == ProhibitionSeverity.soft)
-          .toList();
+  List<Prohibition> get softProhibitions => prohibitions
+      .where((p) => p.severity == ProhibitionSeverity.soft)
+      .toList();
 
   /// Check if this Ethos is scoped to a specific domain.
   bool isApplicableTo(String domain) =>
@@ -230,12 +228,13 @@ class Ethos {
       prohibitions: _reqList(json, 'prohibitions', 'Ethos',
           (e) => Prohibition.fromJson(e as Map<String, dynamic>)),
       judgmentCriteria: (json['judgmentCriteria'] as List<dynamic>?)
-              ?.map((e) => JudgmentCriterion.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => JudgmentCriterion.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       directionalAttitudes: (json['directionalAttitudes'] as List<dynamic>?)
-              ?.map(
-                  (e) => DirectionalAttitude.fromJson(e as Map<String, dynamic>))
+              ?.map((e) =>
+                  DirectionalAttitude.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       metadata: EthosMetadata.fromJson(_reqMap(json, 'metadata', 'Ethos')),
@@ -458,8 +457,8 @@ class JudgmentCriterion {
   factory JudgmentCriterion.fromJson(Map<String, dynamic> json) {
     return JudgmentCriterion(
       id: _reqStr(json, 'id', 'JudgmentCriterion'),
-      conditions: _reqList(
-          json, 'conditions', 'JudgmentCriterion', (e) => e as String),
+      conditions:
+          _reqList(json, 'conditions', 'JudgmentCriterion', (e) => e as String),
       preferredAction: _reqStr(json, 'preferredAction', 'JudgmentCriterion'),
       requiredValidation: json['requiredValidation'] as String?,
       fallbackStrategy: json['fallbackStrategy'] as String?,
@@ -558,10 +557,9 @@ class EthosMetadata {
       createdAt: _reqDate(json, 'createdAt', 'EthosMetadata'),
       updatedAt: _reqDate(json, 'updatedAt', 'EthosMetadata'),
       context: json['context'] as String?,
-      tags: (json['tags'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
+      tags:
+          (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              const [],
     );
   }
 }
@@ -596,9 +594,7 @@ class EthosScope {
     return EthosScope(
       domain: _reqStr(json, 'domain', 'EthosScope'),
       description: json['description'] as String?,
-      tags: (json['tags'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
+      tags: (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList(),
     );
   }
 }
@@ -793,8 +789,8 @@ class PhilosophyEvaluationContext {
     return PhilosophyEvaluationContext(
       contextId: json['contextId'] as String,
       facts: json['facts'] as Map<String, dynamic>? ?? const {},
-      metrics: (json['metrics'] as Map<String, dynamic>?)?.map(
-              (k, v) => MapEntry(k, (v as num).toDouble())) ??
+      metrics: (json['metrics'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, (v as num).toDouble())) ??
           const {},
       proposedAction: json['proposedAction'] as String?,
       proposedOutput: json['proposedOutput'] as String?,
@@ -963,8 +959,7 @@ class ProhibitionCheck {
       severity: ProhibitionSeverity.fromString(json['severity'] as String),
       violationDetail: json['violationDetail'] as String?,
       exceptionApplied: json['exceptionApplied'] as bool? ?? false,
-      appliedExceptionCondition:
-          json['appliedExceptionCondition'] as String?,
+      appliedExceptionCondition: json['appliedExceptionCondition'] as String?,
     );
   }
 }
@@ -1006,8 +1001,7 @@ class MatchedCriterion {
       'matchStrength': matchStrength,
       'hasConflict': hasConflict,
       if (conflictWith != null) 'conflictWith': conflictWith,
-      if (conflictAnnotation != null)
-        'conflictAnnotation': conflictAnnotation,
+      if (conflictAnnotation != null) 'conflictAnnotation': conflictAnnotation,
     };
   }
 
@@ -1405,8 +1399,7 @@ class Tension {
       'opposingDirective': opposingDirective,
       'severity': severity.name,
       'description': description,
-      'resolutionOptions':
-          resolutionOptions.map((r) => r.toJson()).toList(),
+      'resolutionOptions': resolutionOptions.map((r) => r.toJson()).toList(),
       if (ethosComponentId != null) 'ethosComponentId': ethosComponentId,
       'detectedAt': detectedAt.toIso8601String(),
     };
@@ -1415,15 +1408,13 @@ class Tension {
   factory Tension.fromJson(Map<String, dynamic> json) {
     return Tension(
       id: json['id'] as String,
-      source:
-          TensionSource.fromJson(json['source'] as Map<String, dynamic>),
+      source: TensionSource.fromJson(json['source'] as Map<String, dynamic>),
       philosophyDirective: json['philosophyDirective'] as String,
       opposingDirective: json['opposingDirective'] as String,
       severity: TensionSeverity.fromString(json['severity'] as String),
       description: json['description'] as String,
       resolutionOptions: (json['resolutionOptions'] as List<dynamic>?)
-              ?.map((e) =>
-                  ResolutionOption.fromJson(e as Map<String, dynamic>))
+              ?.map((e) => ResolutionOption.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       ethosComponentId: json['ethosComponentId'] as String?,
@@ -1460,8 +1451,7 @@ class TensionSource {
     return {
       'primaryLayer': primaryLayer.name,
       'opposingLayer': opposingLayer.name,
-      if (primaryComponentId != null)
-        'primaryComponentId': primaryComponentId,
+      if (primaryComponentId != null) 'primaryComponentId': primaryComponentId,
       if (opposingComponentId != null)
         'opposingComponentId': opposingComponentId,
     };
@@ -1469,10 +1459,9 @@ class TensionSource {
 
   factory TensionSource.fromJson(Map<String, dynamic> json) {
     return TensionSource(
-      primaryLayer:
-          TensionLayer.fromString(json['primaryLayer'] as String? ?? 'philosophy'),
-      opposingLayer:
-          TensionLayer.fromString(json['opposingLayer'] as String),
+      primaryLayer: TensionLayer.fromString(
+          json['primaryLayer'] as String? ?? 'philosophy'),
+      opposingLayer: TensionLayer.fromString(json['opposingLayer'] as String),
       primaryComponentId: json['primaryComponentId'] as String?,
       opposingComponentId: json['opposingComponentId'] as String?,
     );
@@ -1523,8 +1512,7 @@ class TensionResolution {
   factory TensionResolution.fromJson(Map<String, dynamic> json) {
     return TensionResolution(
       tensionId: json['tensionId'] as String,
-      strategy:
-          ResolutionStrategy.fromString(json['strategy'] as String),
+      strategy: ResolutionStrategy.fromString(json['strategy'] as String),
       outcome: json['outcome'] as String,
       confidence: (json['confidence'] as num).toDouble(),
       adjustments: json['adjustments'] as Map<String, dynamic>?,
@@ -1563,11 +1551,9 @@ class ResolutionOption {
 
   factory ResolutionOption.fromJson(Map<String, dynamic> json) {
     return ResolutionOption(
-      strategy:
-          ResolutionStrategy.fromString(json['strategy'] as String),
+      strategy: ResolutionStrategy.fromString(json['strategy'] as String),
       description: json['description'] as String,
-      estimatedConfidence:
-          (json['estimatedConfidence'] as num).toDouble(),
+      estimatedConfidence: (json['estimatedConfidence'] as num).toDouble(),
     );
   }
 }
@@ -1599,8 +1585,7 @@ class MultiLayerContext {
   }) : assembledAt = assembledAt ?? DateTime.now();
 
   /// Whether profile state is available for tension detection.
-  bool get hasProfileState =>
-      profileState != null && profileState!.isNotEmpty;
+  bool get hasProfileState => profileState != null && profileState!.isNotEmpty;
 
   /// Whether knowledge provenance is available.
   bool get hasKnowledgeProvenance =>
@@ -1623,8 +1608,7 @@ class MultiLayerContext {
           json['philosophyContext'] as Map<String, dynamic>),
       profileState: json['profileState'] as Map<String, dynamic>?,
       stateWeighting: json['stateWeighting'] as Map<String, dynamic>?,
-      knowledgeProvenance:
-          json['knowledgeProvenance'] as Map<String, dynamic>?,
+      knowledgeProvenance: json['knowledgeProvenance'] as Map<String, dynamic>?,
       assembledAt: json['assembledAt'] != null
           ? DateTime.parse(json['assembledAt'] as String)
           : null,
@@ -1752,8 +1736,7 @@ class FeedbackEvent {
         'judgmentCriterionId': judgmentCriterionId,
       'outcome': outcome.name,
       'outcomeScore': outcomeScore,
-      if (outcomeDescription != null)
-        'outcomeDescription': outcomeDescription,
+      if (outcomeDescription != null) 'outcomeDescription': outcomeDescription,
       if (contextSnapshot != null) 'contextSnapshot': contextSnapshot,
       'occurredAt': occurredAt.toIso8601String(),
     };
@@ -1882,18 +1865,16 @@ class EvolutionProposal {
       targetComponentType: json['targetComponentType'] as String,
       description: json['description'] as String,
       rationale: json['rationale'] as String,
-      supportingFeedbackIds:
-          (json['supportingFeedbackIds'] as List<dynamic>?)
-                  ?.map((e) => e as String)
-                  .toList() ??
-              const [],
+      supportingFeedbackIds: (json['supportingFeedbackIds'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
       confidence: (json['confidence'] as num).toDouble(),
       proposedChange: json['proposedChange'] != null
           ? ProposedChange.fromJson(
               json['proposedChange'] as Map<String, dynamic>)
           : null,
-      status: ProposalStatus.fromString(
-          json['status'] as String? ?? 'pending'),
+      status: ProposalStatus.fromString(json['status'] as String? ?? 'pending'),
       proposedAt: json['proposedAt'] != null
           ? DateTime.parse(json['proposedAt'] as String)
           : null,

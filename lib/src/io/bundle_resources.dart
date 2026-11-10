@@ -160,19 +160,16 @@ class BundleResources {
     Object? value, {
     int indent = 2,
   }) async {
-    final encoder = indent > 0
-        ? JsonEncoder.withIndent(' ' * indent)
-        : const JsonEncoder();
+    final encoder =
+        indent > 0 ? JsonEncoder.withIndent(' ' * indent) : const JsonEncoder();
     await write(relativePath, encoder.convert(value));
   }
 
   /// Whether the file exists.
-  Future<bool> exists(String relativePath) =>
-      _store.exists(_key(relativePath));
+  Future<bool> exists(String relativePath) => _store.exists(_key(relativePath));
 
   /// Delete the file. No-op when missing.
-  Future<void> delete(String relativePath) =>
-      _store.delete(_key(relativePath));
+  Future<void> delete(String relativePath) => _store.delete(_key(relativePath));
 
   /// Enumerate files under this folder.
   ///
@@ -206,7 +203,6 @@ class BundleResources {
       );
     }
   }
-
 }
 
 /// Thrown when [BundleResources.read] / [readBytes] is called against a

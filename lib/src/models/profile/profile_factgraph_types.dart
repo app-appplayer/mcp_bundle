@@ -345,8 +345,8 @@ class ProfileContextBundle {
               .toList() ??
           [],
       metrics: (json['metrics'] as Map<String, dynamic>?)?.map(
-            (k, v) =>
-                MapEntry(k, ProfileMetricValue.fromJson(v as Map<String, dynamic>)),
+            (k, v) => MapEntry(
+                k, ProfileMetricValue.fromJson(v as Map<String, dynamic>)),
           ) ??
           {},
       summaries: (json['summaries'] as List<dynamic>?)

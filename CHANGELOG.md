@@ -1,3 +1,15 @@
+## [0.4.14] - 2026-11-08 - Organization members carry their sign-in accounts
+
+### Added
+- `OrgMember.accounts` (`OrgAccount[]` — `{source, uid}`): the outside accounts a person signs in with to be this member (`source` names the identity source, `uid` the subject it names the person by). An account is login proof, not identity; the member `id` stays the identity. Omitted from JSON when empty, so existing bundles read and write as before. Spec: `03_Sections.md` §3.19.
+- Validation: an account with an empty `source` or `uid`, `accounts` on an `agent` member, and one `{source, uid}` on two members are errors.
+- Scales: `SkillModule.scales` (the skill's scales as JSON — `scaleId`, `dimension`, `unit`, `bands[{label, min, max, level?, words?}]`), `ProfileDefinition.scales` (`{scaleId: level}`, the resolution the profile's agent speaks each scale at), both omitted from JSON when empty; validation: a scale needs a unique `scaleId`, a `dimension`, and bands with a label and `min <= max`; a profile level must be `>= 0`. Spec: `03_Sections.md` §3.5 `Scale`, §3.8.
+- `EvidenceFragment.values` (measured values by dimension, empty by default) and `ScaleAwareEvidencePort` (`extractFragmentsOnScales(content, mimeType, scales)`), an optional interface beside `EvidencePort`: a host checks for it with `is`; existing implementers are unaffected. Spec: `09_Port_Catalog.md`.
+- `AnalysisParameterSchema.required` and `isRequired`: whether a caller must pass a parameter. `false` marks one only some methods read or that the function fills itself; `null` keeps the earlier rule (required when no default is declared), so existing functions behave as before. Serialized only when set.
+
+### Changed (dependency)
+- `archive` is accepted from 3.6.0 up to and excluding 5.0.0 (it was `^3.6.0`). The packer no longer sets the per-entry `compress` flag, which archive 4 removed; deflate is the default on both majors, so a packed `.mcpb` is byte-identical. Tested on archive 3.6.1 and 4.6.0. A host that still pins archive 3.x resolves as before; one on archive 4 can now take this release.
+
 ## [0.4.13] - 2026-11-01 - Organization section, loader keeps `behavior`
 
 ### Fixed

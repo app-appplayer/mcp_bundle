@@ -397,8 +397,7 @@ class PayloadEnvelope {
     return PayloadEnvelope(
       uri: json['uri'] as String,
       kind: PayloadKind.fromString(json['kind'] as String? ?? 'read'),
-      payload:
-          TypedPayload.fromJson(json['payload'] as Map<String, dynamic>),
+      payload: TypedPayload.fromJson(json['payload'] as Map<String, dynamic>),
       meta: EnvelopeMeta.fromJson(json['meta'] as Map<String, dynamic>),
     );
   }
@@ -634,8 +633,8 @@ class DeviceDescriptor {
               .toList() ??
           [],
       resourceTree: (json['resourceTree'] as List<dynamic>?)
-              ?.map((e) =>
-                  ChannelDescriptor.fromJson(e as Map<String, dynamic>))
+              ?.map(
+                  (e) => ChannelDescriptor.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
     );
@@ -865,15 +864,13 @@ class CommandResult {
   /// Create from JSON.
   factory CommandResult.fromJson(Map<String, dynamic> json) {
     return CommandResult(
-      status:
-          CommandStatus.fromString(json['status'] as String? ?? 'pending'),
+      status: CommandStatus.fromString(json['status'] as String? ?? 'pending'),
       result: json['result'],
       error: json['error'] != null
           ? IoError.fromJson(json['error'] as Map<String, dynamic>)
           : null,
       policyTrace: json['policyTrace'] != null
-          ? PolicyTrace.fromJson(
-              json['policyTrace'] as Map<String, dynamic>)
+          ? PolicyTrace.fromJson(json['policyTrace'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -937,9 +934,8 @@ class ReadSpec {
   /// Create from JSON.
   factory ReadSpec.fromJson(Map<String, dynamic> json) {
     return ReadSpec(
-      targets: (json['targets'] as List<dynamic>)
-          .map((e) => e as String)
-          .toList(),
+      targets:
+          (json['targets'] as List<dynamic>).map((e) => e as String).toList(),
       options: json['options'] != null
           ? ReadOptions.fromJson(json['options'] as Map<String, dynamic>)
           : null,
@@ -975,8 +971,7 @@ class ReadResultItem {
     return ReadResultItem(
       uri: json['uri'] as String,
       envelope: json['envelope'] != null
-          ? PayloadEnvelope.fromJson(
-              json['envelope'] as Map<String, dynamic>)
+          ? PayloadEnvelope.fromJson(json['envelope'] as Map<String, dynamic>)
           : null,
       error: json['error'] != null
           ? IoError.fromJson(json['error'] as Map<String, dynamic>)
@@ -1047,8 +1042,7 @@ class ReadResult {
   factory ReadResult.fromJson(Map<String, dynamic> json) {
     return ReadResult(
       items: (json['items'] as List<dynamic>?)
-              ?.map((e) =>
-                  ReadResultItem.fromJson(e as Map<String, dynamic>))
+              ?.map((e) => ReadResultItem.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       timing: json['timing'] != null
@@ -1059,8 +1053,7 @@ class ReadResult {
 
   /// Convert to JSON.
   Map<String, dynamic> toJson() => {
-        if (items.isNotEmpty)
-          'items': items.map((i) => i.toJson()).toList(),
+        if (items.isNotEmpty) 'items': items.map((i) => i.toJson()).toList(),
         if (timing != null) 'timing': timing!.toJson(),
       };
 }

@@ -110,8 +110,7 @@ class ConversationKey {
   int get hashCode => Object.hash(channel, conversationId);
 
   @override
-  String toString() =>
-      'ConversationKey(${channel.platform}:$conversationId)';
+  String toString() => 'ConversationKey(${channel.platform}:$conversationId)';
 }
 
 // ============================================================================
@@ -237,8 +236,8 @@ class ChannelEvent {
   factory ChannelEvent.fromJson(Map<String, dynamic> json) {
     return ChannelEvent(
       id: json['id'] as String,
-      conversation:
-          ConversationKey.fromJson(json['conversation'] as Map<String, dynamic>),
+      conversation: ConversationKey.fromJson(
+          json['conversation'] as Map<String, dynamic>),
       type: json['type'] as String,
       text: json['text'] as String?,
       userId: json['userId'] as String?,
@@ -340,8 +339,8 @@ class ChannelResponse {
   /// Create from JSON.
   factory ChannelResponse.fromJson(Map<String, dynamic> json) {
     return ChannelResponse(
-      conversation:
-          ConversationKey.fromJson(json['conversation'] as Map<String, dynamic>),
+      conversation: ConversationKey.fromJson(
+          json['conversation'] as Map<String, dynamic>),
       type: json['type'] as String,
       text: json['text'] as String?,
       blocks: (json['blocks'] as List<dynamic>?)

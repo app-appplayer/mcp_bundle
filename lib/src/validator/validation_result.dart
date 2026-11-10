@@ -31,7 +31,8 @@ class ValidationResult {
   }
 
   /// Create a failed validation result.
-  factory ValidationResult.invalid(List<ValidationError> errors, {
+  factory ValidationResult.invalid(
+    List<ValidationError> errors, {
     List<ValidationWarning>? warnings,
   }) {
     return ValidationResult(
@@ -151,7 +152,8 @@ class ValidationError implements ValidationIssue {
   }) {
     return ValidationError(
       code: 'INVALID_TYPE',
-      message: 'Type mismatch for "$field": expected $expectedType, got $actualType',
+      message:
+          'Type mismatch for "$field": expected $expectedType, got $actualType',
       location: location,
     );
   }
@@ -166,7 +168,8 @@ class ValidationError implements ValidationIssue {
   }
 
   /// Create a duplicate error.
-  factory ValidationError.duplicate(String field, String value, {String? location}) {
+  factory ValidationError.duplicate(String field, String value,
+      {String? location}) {
     return ValidationError(
       code: 'DUPLICATE_ID',
       message: 'Duplicate $field: $value',
@@ -220,7 +223,8 @@ class ValidationWarning implements ValidationIssue {
     String? replacement,
     String? location,
   }) {
-    final replaceStr = replacement != null ? ', use "$replacement" instead' : '';
+    final replaceStr =
+        replacement != null ? ', use "$replacement" instead' : '';
     return ValidationWarning(
       code: 'DEPRECATED',
       message: '"$field" is deprecated$replaceStr',

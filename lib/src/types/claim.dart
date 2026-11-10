@@ -191,7 +191,8 @@ class Claim {
         if (object != null) 'object': object,
         if (sourceId != null) 'sourceId': sourceId,
         'evidenceRefs': evidenceRefs,
-        if (contradictingRefs.isNotEmpty) 'contradictingRefs': contradictingRefs,
+        if (contradictingRefs.isNotEmpty)
+          'contradictingRefs': contradictingRefs,
         'confidence': confidence,
         'status': status.name,
         if (conflictReason != null) 'conflictReason': conflictReason,

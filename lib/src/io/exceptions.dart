@@ -47,7 +47,8 @@ class BundleMissingFieldException extends BundleLoadException {
       : super('Missing required field: $fieldPath');
 
   @override
-  String toString() => 'BundleMissingFieldException: Missing field "$fieldPath"';
+  String toString() =>
+      'BundleMissingFieldException: Missing field "$fieldPath"';
 }
 
 /// Invalid field value error.
@@ -62,7 +63,8 @@ class BundleInvalidValueException extends BundleLoadException {
   final String expectedType;
 
   BundleInvalidValueException(this.fieldPath, this.value, this.expectedType)
-      : super('Invalid value at $fieldPath: expected $expectedType, got ${value.runtimeType}');
+      : super(
+            'Invalid value at $fieldPath: expected $expectedType, got ${value.runtimeType}');
 
   @override
   String toString() =>

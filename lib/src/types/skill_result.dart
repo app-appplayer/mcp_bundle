@@ -243,7 +243,8 @@ class SkillResult {
   /// Convert to JSON.
   Map<String, dynamic> toJson() => {
         'claims': claims.map((e) => e.toJson()).toList(),
-        if (actions != null) 'actions': actions!.map((e) => e.toJson()).toList(),
+        if (actions != null)
+          'actions': actions!.map((e) => e.toJson()).toList(),
         'evidenceRefs': evidenceRefs,
         if (rubricScores != null)
           'rubricScores': rubricScores!.map((e) => e.toJson()).toList(),
@@ -353,7 +354,8 @@ class SkillAction {
       };
 
   /// Create a copy with updated status.
-  SkillAction copyWithStatus(ActionStatus newStatus, {dynamic result, String? error}) {
+  SkillAction copyWithStatus(ActionStatus newStatus,
+      {dynamic result, String? error}) {
     return SkillAction(
       type: type,
       description: description,
@@ -764,8 +766,7 @@ class StepResult {
   Map<String, dynamic> toJson() => {
         'stepId': stepId,
         'result': result,
-        if (claims.isNotEmpty)
-          'claims': claims.map((e) => e.toJson()).toList(),
+        if (claims.isNotEmpty) 'claims': claims.map((e) => e.toJson()).toList(),
         if (evidenceRefs.isNotEmpty) 'evidenceRefs': evidenceRefs,
         if (toolCalled != null) 'toolCalled': toolCalled,
         if (metadata != null) 'metadata': metadata,

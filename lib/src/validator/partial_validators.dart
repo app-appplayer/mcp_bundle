@@ -63,8 +63,7 @@ class PartialValidators {
   /// A document MUST identify itself either by an explicit `id` or by
   /// the `path` it lives under in the reserved `knowledge/` folder —
   /// the loader keys cross-references off whichever is present.
-  static List<String>? validateKnowledgeDocument(
-          Map<String, dynamic> entry) =>
+  static List<String>? validateKnowledgeDocument(Map<String, dynamic> entry) =>
       _runChecks(
         entry,
         requiredEitherOr: const [
@@ -74,8 +73,7 @@ class PartialValidators {
       );
 
   /// `agents.agents[i]`.
-  static List<String>? validateAgent(Map<String, dynamic> entry) =>
-      _runChecks(
+  static List<String>? validateAgent(Map<String, dynamic> entry) => _runChecks(
         entry,
         requiredFields: const ['id', 'name', 'role'],
         smokeParse: () => AgentDefinition.fromJson(entry),
@@ -89,8 +87,7 @@ class PartialValidators {
       );
 
   /// `skills.skills[i]` (canonical) or `.modules[i]` (legacy alias).
-  static List<String>? validateSkill(Map<String, dynamic> entry) =>
-      _runChecks(
+  static List<String>? validateSkill(Map<String, dynamic> entry) => _runChecks(
         entry,
         requiredFields: const ['id', 'name'],
         smokeParse: () => SkillModule.fromJson(entry),

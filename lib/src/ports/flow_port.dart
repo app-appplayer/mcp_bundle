@@ -205,8 +205,7 @@ class StubFlowPort implements FlowPort {
   }
 
   @override
-  Future<FlowResult<Map<String, dynamic>>> toFlowInfo(
-      McpBundle bundle) async {
+  Future<FlowResult<Map<String, dynamic>>> toFlowInfo(McpBundle bundle) async {
     return FlowResult.ok(<String, dynamic>{
       'id': bundle.manifest.id,
       'name': bundle.manifest.name,
