@@ -255,7 +255,14 @@ class Lexer {
       }
     }
 
-    final value = double.parse(source.substring(_start, _current));
+    // An integer literal is an `int`, a decimal or exponent form a `double`
+    // (bundle spec §11.2), so `1 + 2` is `3` and writes as `3`.
+    final text = source.substring(_start, _current);
+    final num value = text.contains('.') ||
+            text.contains('e') ||
+            text.contains('E')
+        ? double.parse(text)
+        : int.parse(text);
     _addToken(TokenType.number, value);
   }
 

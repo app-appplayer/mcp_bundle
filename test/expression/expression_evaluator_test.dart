@@ -283,11 +283,11 @@ void main() {
       });
 
       test('string + number coerces to string', () {
-        expect(eval('"value: " + 42'), equals('value: 42.0'));
+        expect(eval('"value: " + 42'), equals('value: 42'));
       });
 
       test('number + string coerces to string', () {
-        expect(eval('42 + " is the answer"'), equals('42.0 is the answer'));
+        expect(eval('42 + " is the answer"'), equals('42 is the answer'));
       });
 
       test('list + list concatenation', () {
@@ -346,18 +346,11 @@ void main() {
         expect(eval('3 * 2.5'), closeTo(7.5, 0.001));
       });
 
-      test('string * int (repeat) throws because parsed numbers are doubles', () {
-        // The lexer parses 3 as 3.0 (double), and the evaluator checks
-        // right is int, which fails for doubles. Use context variable with
-        // actual int for string repetition.
-        expect(
-          () => eval('"ha" * 3'),
-          throwsA(isA<EvaluationException>()),
-        );
+      test('string * int literal repeats (an integer literal is an int)', () {
+        expect(eval('"ha" * 3'), equals('hahaha'));
       });
 
       test('string * int with context variable works', () {
-        // Using a context variable that is an actual int bypasses the lexer
         expect(eval('"ha" * n', {'n': 3}), equals('hahaha'));
       });
 
@@ -1598,7 +1591,7 @@ void main() {
       });
 
       test('json on number', () {
-        expect(eval('42 | json'), equals('42.0'));
+        expect(eval('42 | json'), equals('42'));
       });
 
       test('json on boolean', () {
@@ -1612,7 +1605,7 @@ void main() {
       });
 
       test('json on list', () {
-        expect(eval('[1, 2] | json'), equals('[1.0,2.0]'));
+        expect(eval('[1, 2] | json'), equals('[1,2]'));
       });
 
       test('json on map', () {
@@ -1711,15 +1704,15 @@ void main() {
 
     group('join', () {
       test('on list with separator', () {
-        expect(eval('[1, 2, 3] | join("-")'), equals('1.0-2.0-3.0'));
+        expect(eval('[1, 2, 3] | join("-")'), equals('1-2-3'));
       });
 
       test('on list with default separator', () {
-        expect(eval('[1, 2, 3] | join'), equals('1.0,2.0,3.0'));
+        expect(eval('[1, 2, 3] | join'), equals('1,2,3'));
       });
 
       test('on non-list returns string', () {
-        expect(eval('42 | join'), equals('42.0'));
+        expect(eval('42 | join'), equals('42'));
       });
     });
 
@@ -1838,7 +1831,7 @@ void main() {
       });
 
       test('number without format string', () {
-        expect(eval('42 | format'), equals('42.0'));
+        expect(eval('42 | format'), equals('42'));
       });
     });
 
@@ -2273,7 +2266,7 @@ void main() {
       final result = eval(
         '[1, 2, 3].map(x => x * 2).join(", ")',
       );
-      expect(result, equals('2.0, 4.0, 6.0'));
+      expect(result, equals('2, 4, 6'));
     });
 
     test('pipe filter after member access', () {

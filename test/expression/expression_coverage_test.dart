@@ -197,13 +197,12 @@ void main() {
 
     test('format number without format string returns toString', () {
       final result = eval('42 | format');
-      // Lexer parses 42 as 42.0 (double)
-      expect(result, equals('42.0'));
+      expect(result, equals('42'));
     });
 
     test('format number with non-% format string returns toString', () {
       final result = eval('42 | format("abc")');
-      expect(result, equals('42.0'));
+      expect(result, equals('42'));
     });
 
     test('format DateTime with date format pattern', () {
@@ -277,8 +276,7 @@ void main() {
     });
 
     test('format pipe on number with no args', () {
-      // Lexer parses 42 as 42.0 (double)
-      expect(eval('42 | format'), equals('42.0'));
+      expect(eval('42 | format'), equals('42'));
     });
   });
 
@@ -337,7 +335,7 @@ void main() {
 
     test('sort without comparator', () {
       final result = eval('[3, 1, 2].sort()');
-      expect(result, equals([1.0, 2.0, 3.0]));
+      expect(result, equals([1, 2, 3]));
     });
 
     test('sort with comparator lambda', () {
@@ -604,20 +602,20 @@ void main() {
   group('Evaluator - additional pipe filters', () {
     test('sort pipe on list', () {
       final result = eval('[3, 1, 2] | sort');
-      expect(result, equals([1.0, 2.0, 3.0]));
+      expect(result, equals([1, 2, 3]));
     });
 
     test('sort pipe on non-list returns value', () {
-      expect(eval('42 | sort'), equals(42.0));
+      expect(eval('42 | sort'), equals(42));
     });
 
     test('unique pipe removes duplicates', () {
       final result = eval('[1, 2, 2, 3, 3] | unique');
-      expect(result, equals([1.0, 2.0, 3.0]));
+      expect(result, equals([1, 2, 3]));
     });
 
     test('unique pipe on non-list returns value', () {
-      expect(eval('42 | unique'), equals(42.0));
+      expect(eval('42 | unique'), equals(42));
     });
 
     test('keys pipe on map', () {
@@ -647,7 +645,7 @@ void main() {
     });
 
     test('reverse pipe on non-list non-string returns value', () {
-      expect(eval('42 | reverse'), equals(42.0));
+      expect(eval('42 | reverse'), equals(42));
     });
 
     test('first pipe on string', () {
@@ -695,19 +693,19 @@ void main() {
 
     test('split pipe on non-string wraps in list', () {
       final result = eval('42 | split');
-      expect(result, equals([42.0]));
+      expect(result, equals([42]));
     });
 
     test('join pipe on list default separator', () {
-      expect(eval('[1, 2, 3] | join'), equals('1.0,2.0,3.0'));
+      expect(eval('[1, 2, 3] | join'), equals('1,2,3'));
     });
 
     test('join pipe on list custom separator', () {
-      expect(eval('[1, 2, 3] | join("-")'), equals('1.0-2.0-3.0'));
+      expect(eval('[1, 2, 3] | join("-")'), equals('1-2-3'));
     });
 
     test('join pipe on non-list returns toString', () {
-      expect(eval('42 | join'), equals('42.0'));
+      expect(eval('42 | join'), equals('42'));
     });
 
     test('length pipe on map', () {
@@ -725,7 +723,7 @@ void main() {
 
     test('default pipe with null value', () {
       // Use null variable piped to default
-      expect(eval('x | default(42)', {'x': null}), equals(42.0));
+      expect(eval('x | default(42)', {'x': null}), equals(42));
     });
 
     test('json pipe encodes value', () {
@@ -1059,7 +1057,7 @@ void main() {
   group('Evaluator - list concatenation', () {
     test('list + list concatenation', () {
       final result = eval('[1, 2] + [3, 4]');
-      expect(result, equals([1.0, 2.0, 3.0, 4.0]));
+      expect(result, equals([1, 2, 3, 4]));
     });
   });
 
@@ -1209,7 +1207,7 @@ void main() {
   group('Evaluator - list method edge cases', () {
     test('join with default separator', () {
       final result = eval('[1, 2, 3].join()');
-      expect(result, equals('1.0,2.0,3.0'));
+      expect(result, equals('1,2,3'));
     });
 
     test('contains with no args returns false', () {
@@ -1514,12 +1512,11 @@ void main() {
     });
 
     test('json pipe on number', () {
-      // Lexer parses 42 as 42.0 (double)
-      expect(eval('42 | json'), equals('42.0'));
+      expect(eval('42 | json'), equals('42'));
     });
 
     test('json pipe on list', () {
-      expect(eval('[1, 2] | json'), equals('[1.0,2.0]'));
+      expect(eval('[1, 2] | json'), equals('[1,2]'));
     });
 
     test('json pipe on map', () {

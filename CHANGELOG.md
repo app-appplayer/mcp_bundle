@@ -1,3 +1,8 @@
+## [0.4.16] - 2026-12-02 - Integer literals are integers
+
+### Fixed
+- An integer literal in an expression is an `int` and a decimal literal a `double` (spec `11_Expression.md` §11.2). The lexer read every number as a `double`, so `ticket.number + 1` gave `43.0`, an interpolated `${n + 1}` printed `43.0`, `join` / `json` / `format` wrote `1.0,2.0`, and `"ha" * 3` threw. Arithmetic keeps the type: `+ - * % **` on two `int`s return an `int`, `/` returns a `double`. Values compare equal as before (`43 == 43.0`); what changes is the written form and code that cast a result to `double`.
+
 ## [0.4.15] - 2026-12-02 - Installer errors stay inside its try, README expression example
 
 ### Fixed
