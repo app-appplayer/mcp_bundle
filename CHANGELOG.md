@@ -1,3 +1,10 @@
+## [0.4.15] - 2026-12-02 - Installer errors stay inside its try, README expression example
+
+### Fixed
+- `McpBundleInstaller` awaits the install it hands a download to inside its `try`, so an install failure there is reported the way the method promises instead of escaping it.
+- README «Expression Language» shows the published API — `Lexer` → `Parser` → `ExpressionEvaluator(EvaluationContext)` and `renderInterpolation` with `${...}`. The example it replaced called a constructor and a string overload that do not exist and a mustache syntax the package does not implement.
+- README links to samples, lessons and the magazine.
+
 ## [0.4.14] - 2026-11-08 - Organization members carry their sign-in accounts
 
 ### Added

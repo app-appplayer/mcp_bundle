@@ -113,20 +113,24 @@ final installed = await installer.install(
 
 ## Expression Language
 
-Mustache-style templates evaluated against a context map:
+Expressions are tokenized, parsed and then evaluated against an
+`EvaluationContext`; templates replace each `${...}` with the value of the
+expression inside it.
 
 ```dart
-final expr = ExpressionEvaluator();
-expr.evaluate('{{user.name}}', {'user': {'name': 'John'}});
-// → 'John'
+final evaluator = ExpressionEvaluator(EvaluationContext(variables: {
+  'user': {'name': 'John'},
+  'ticket': {'number': 42},
+}));
 
-expr.evaluate('{{#isPremium}}Premium{{/isPremium}}', {'isPremium': true});
-// → 'Premium'
+Object? eval(String source) =>
+    evaluator.evaluate(Parser(Lexer(source).tokenize()).parse()).value;
 
-expr.evaluate('{{#items}}Item: {{name}}\n{{/items}}', {
-  'items': [{'name': 'A'}, {'name': 'B'}],
-});
-// → 'Item: A\nItem: B\n'
+eval('user.name');                 // 'John'
+eval('ticket.number + 1');         // 43
+
+await renderInterpolation(r'Now serving ${ticket.number}', eval);
+// 'Now serving 42'
 ```
 
 ## UI Resources
@@ -134,6 +138,12 @@ expr.evaluate('{{#items}}Item: {{name}}\n{{/items}}', {
 The canonical representation of UI in a bundle is the on-disk `ui/` reserved folder, accessed through `BundleResources` (`bundle.uiResources.list / readJson / ...`). Each `ui/<rel>.json` maps to a `ui://<rel>` MCP resource URI.
 
 The legacy typed UI fields on `UiSection` are deprecated and exist only as a forward-compat round-trip channel for older bundles. New tooling should write under `ui/`.
+
+## Learn more
+
+- **Samples** — runnable examples: [github.com/makemind-academy](https://github.com/makemind-academy)
+- **Lessons** — step-by-step courses: [academy.makemind.dev](https://academy.makemind.dev)
+- **Magazine** — articles and case studies: [makemind.dev](https://makemind.dev)
 
 ## Support
 

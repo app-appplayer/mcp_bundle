@@ -189,7 +189,7 @@ class McpBundleInstaller {
         );
       }
       final bytes = response.bodyBytes;
-      return installBytes(
+      return await installBytes(
         bytes,
         installRoot: installRoot,
         store: store,
