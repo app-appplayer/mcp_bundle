@@ -1,3 +1,8 @@
+## [0.4.17] - 2026-12-22
+
+### Added
+- `BundleManifest.permissions` (`ClientPermissions`): the device and client permissions the app asks the host for, in the shape of the UI DSL page declaration (spec `02_Manifest.md` §2.3.2). `httpDomains` reads `network.http.domains`; the whole declaration is kept and written back as read, so fields this package does not read survive a round trip. Omitted from JSON when empty, so existing manifests read and write as before. Hosts that read `manifest.json` themselves for the domain list can read `manifest.permissions.httpDomains` instead.
+
 ## [0.4.16] - 2026-12-02 - Integer literals are integers
 
 ### Fixed

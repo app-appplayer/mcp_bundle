@@ -15,6 +15,7 @@ export 'src/models/manifest.dart';
 export 'src/models/reserved_bundle_ids.dart';
 export 'src/models/bundle_arg.dart';
 export 'src/models/access_right.dart';
+export 'src/models/client_permissions.dart';
 export 'src/models/ui_section.dart';
 export 'src/models/flow_section.dart';
 export 'src/models/skill_section.dart';

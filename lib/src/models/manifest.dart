@@ -4,6 +4,7 @@
 library;
 
 import 'access_right.dart';
+import 'client_permissions.dart';
 
 /// Version of the bundle schema.
 const String currentSchemaVersion = '1.0.0';
@@ -49,6 +50,10 @@ class BundleManifest {
   /// Access rights this bundle's tools are gated by. Empty = every tool
   /// requires only the implicit `use` right.
   final List<AccessRight> accessRights;
+
+  /// Device and client permissions the app asks the host for (network,
+  /// files). Empty when the manifest declares none.
+  final ClientPermissions permissions;
 
   /// Tags for categorization.
   final List<String> tags;
@@ -112,6 +117,7 @@ class BundleManifest {
     this.repository,
     this.capabilities = const [],
     this.accessRights = const [],
+    this.permissions = ClientPermissions.empty,
     this.tags = const [],
     this.dependencies = const [],
     this.platform,
@@ -150,6 +156,7 @@ class BundleManifest {
               .map(AccessRight.fromJson)
               .toList() ??
           const [],
+      permissions: ClientPermissions.fromJson(json['permissions']),
       tags: _parseStringList(json['tags']),
       dependencies: (json['dependencies'] as List<dynamic>?)
               ?.map((e) => BundleDependency.fromJson(e as Map<String, dynamic>))
@@ -198,6 +205,7 @@ class BundleManifest {
       if (capabilities.isNotEmpty) 'capabilities': capabilities,
       if (accessRights.isNotEmpty)
         'accessRights': accessRights.map((p) => p.toJson()).toList(),
+      if (!permissions.isEmpty) 'permissions': permissions.toJson(),
       if (tags.isNotEmpty) 'tags': tags,
       if (dependencies.isNotEmpty)
         'dependencies': dependencies.map((d) => d.toJson()).toList(),
@@ -234,6 +242,7 @@ class BundleManifest {
     String? repository,
     List<String>? capabilities,
     List<AccessRight>? accessRights,
+    ClientPermissions? permissions,
     List<String>? tags,
     List<BundleDependency>? dependencies,
     PlatformRequirements? platform,
@@ -265,6 +274,7 @@ class BundleManifest {
       repository: repository ?? this.repository,
       capabilities: capabilities ?? this.capabilities,
       accessRights: accessRights ?? this.accessRights,
+      permissions: permissions ?? this.permissions,
       tags: tags ?? this.tags,
       dependencies: dependencies ?? this.dependencies,
       platform: platform ?? this.platform,
